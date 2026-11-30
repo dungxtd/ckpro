@@ -334,6 +334,8 @@ export const examApi = {
 		unwrap(commands.startExam(id, mode, replace)),
 	submit: () => unwrap(commands.submitExam()),
 	retry: () => unwrap(commands.retryExam()),
+	pause: () => unwrap(commands.pauseExam()),
+	resume: () => unwrap(commands.resumeExam()),
 	end: () => unwrap(commands.endExam()),
 	check: (questionId: string) => unwrap(commands.checkQuestion(questionId)),
 	solution: (questionId: string) => unwrap(commands.questionSolution(questionId)),

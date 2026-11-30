@@ -1,3 +1,4 @@
+import { hoursClock } from "@ckpro/ui/lib/time";
 import { daysUntil, parseDay } from "@/days";
 
 /** How the app words things it counts and names, the same everywhere */
@@ -87,3 +88,8 @@ export function examDayText(day: string | null, now = new Date()): string {
 	});
 	return `${date} · ${plural(days, "day")} from now`;
 }
+
+/** A paused attempt's time, as its timer stood: what was left of an exam,
+ * what was spent on a practice (`01:50:00 left`, `00:25:13 spent`) */
+export const pausedTime = ({ worked, left }: { worked: number | null; left?: number | null }) =>
+	left != null ? `${hoursClock(left)} left` : `${hoursClock(worked ?? 0)} spent`;

@@ -18,6 +18,7 @@ import { ExamList } from "@/components/catalog/exam-list";
 import { moved, toggled } from "@/components/catalog/layout";
 import { SHORTCUTS } from "@/shortcuts";
 import { useAssistantEnabled, useSidebarLayout } from "@/stores/settings";
+import { PausedItem } from "./paused-item";
 import { arrangeScreens } from "./sections";
 import { SidebarMenu } from "./sidebar-menu";
 
@@ -190,6 +191,7 @@ export function AppSidebar({
 						<ExamList query={searching ? query : ""} editing={editing} onEdit={edit} />
 					</div>
 					<div className="border-border border-t p-2">
+						<PausedItem />
 						<SidebarItem
 							icon={<Settings />}
 							label="Settings"

@@ -18,7 +18,10 @@ impl Exams {
         tauri::async_runtime::spawn(async move {
             let wait = (ends_at - now_ms()).max(0.0) as u64;
             tokio::time::sleep(std::time::Duration::from_millis(wait)).await;
-            if matches!(this.state(), ExamState::Running { attempt, .. } if attempt.id == attempt_id) {
+            // Still this attempt and this end: paused and resumed since, its
+            // end moved on, and a timer of its own waits for it
+            if matches!(this.state(), ExamState::Running { attempt, ends_at: Some(end), .. } if attempt.id == attempt_id && end == ends_at)
+            {
                 tracing::info!(%attempt_id, "time is up, submitting");
                 let _ = this.submit();
             }
@@ -156,6 +159,7 @@ impl Exams {
                 Default::default()
             }),
             prediction: None,
+            paused: attempt.paused,
         })
     }
 

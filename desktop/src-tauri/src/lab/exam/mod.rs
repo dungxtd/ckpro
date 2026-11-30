@@ -96,6 +96,9 @@ pub struct Attempt {
     pub questions: Vec<QuestionView>,
     /// Clusters the attempt runs on (deleted when it ends)
     pub clusters: Vec<String>,
+    /// It was paused at some point (its time stopped meanwhile)
+    #[serde(default)]
+    pub paused: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type)]
@@ -125,6 +128,9 @@ pub struct ExamResult {
     /// (as readiness gives it: none while too little is measured)
     #[serde(default)]
     pub prediction: Option<Prediction>,
+    /// The attempt was paused at some point: its time stopped meanwhile
+    #[serde(default)]
+    pub paused: bool,
 }
 
 /// A predicted score, before an attempt and after it
@@ -152,16 +158,27 @@ pub enum ExamState {
         attempt: Attempt,
         activity: u32,
     },
-    /// Starting its clusters and desktop again after the app reopened
+    /// Starting its clusters and desktop again: after the app reopened, or
+    /// `from_pause`, the candidate resumed it (its time stood still)
     Resuming {
         attempt: Attempt,
         activity: u32,
+        #[serde(default)]
+        from_pause: bool,
     },
     /// `ends_at` is unset in practice mode (no time limit)
     Running {
         attempt: Attempt,
         started_at: f64,
         ends_at: Option<f64>,
+    },
+    /// Put aside by the candidate, its clusters, task host and desktop
+    /// stopped (the work on them kept) and its time stopped: `worked` the
+    /// milliseconds spent on it so far, `left` those it had left (exam mode)
+    Paused {
+        attempt: Attempt,
+        worked: f64,
+        left: Option<f64>,
     },
     /// `scores` fills in as each question is graded; `note` says why grading
     /// started when the candidate did not submit (time ran out while closed)
@@ -204,6 +221,7 @@ impl ExamState {
             ExamState::Preparing { attempt, .. }
             | ExamState::Resuming { attempt, .. }
             | ExamState::Running { attempt, .. }
+            | ExamState::Paused { attempt, .. }
             | ExamState::Grading { attempt, .. }
             | ExamState::Ending { attempt, .. }
             | ExamState::Finished { attempt, .. } => Some(attempt),
@@ -222,6 +240,15 @@ impl ExamState {
 struct SavedAttempt {
     state: ExamState,
     questions: Vec<(String, Question)>,
+}
+
+/// The clusters of the attempt kept to resume (running when the app quit,
+/// or paused): its resume starts them, or they stay stopped while it is paused
+pub fn kept_clusters(store: &Store) -> Vec<String> {
+    match store.attempt::<SavedAttempt>().ok().flatten() {
+        Some(SavedAttempt { state: ExamState::Running { attempt, .. } | ExamState::Paused { attempt, .. }, .. }) => attempt.clusters,
+        _ => Vec::new(),
+    }
 }
 
 /// The running attempt as the app keeps it: the attempt and its questions as
@@ -376,11 +403,12 @@ impl Exams {
         });
     }
 
-    /// Keep a running attempt; anything else has nothing to resume. While
-    /// grading it stays: quitting then resumes the attempt, to submit again.
+    /// Keep a running or paused attempt; anything else has nothing to
+    /// resume. While grading it stays: quitting then resumes the attempt, to
+    /// submit again.
     fn save_attempt(&self, state: &ExamState) {
         let result = match state {
-            ExamState::Running { .. } => {
+            ExamState::Running { .. } | ExamState::Paused { .. } => {
                 self.store.save_attempt(Some(&SavedAttempt { state: state.clone(), questions: self.session.locked().clone() }))
             }
             // Resumed (and graded) at the next start, or on Try Again
@@ -443,6 +471,7 @@ mod tests {
             pass_score: 66,
             questions: Vec::new(),
             clusters: vec!["cka".into()],
+            paused: false,
         }
     }
 
@@ -502,8 +531,9 @@ mod tests {
         let exams = exams();
         let phases = [
             ExamState::Preparing { attempt: attempt(Mode::Practice), activity: 0 },
-            ExamState::Resuming { attempt: attempt(Mode::Practice), activity: 0 },
+            ExamState::Resuming { attempt: attempt(Mode::Practice), activity: 0, from_pause: false },
             running(Mode::Practice),
+            ExamState::Paused { attempt: attempt(Mode::Practice), worked: 0.0, left: None },
             ExamState::Grading { attempt: attempt(Mode::Practice), activity: 0, scores: Vec::new(), note: None },
             ExamState::Ending { attempt: attempt(Mode::Practice), activity: 0 },
         ];
@@ -514,7 +544,7 @@ mod tests {
         }
         for phase in [
             ExamState::Grading { attempt: attempt(Mode::Exam), activity: 0, scores: Vec::new(), note: None },
-            ExamState::Resuming { attempt: attempt(Mode::Exam), activity: 0 },
+            ExamState::Resuming { attempt: attempt(Mode::Exam), activity: 0, from_pause: false },
             ExamState::Ending { attempt: attempt(Mode::Exam), activity: 0 },
         ] {
             put(&exams, phase);
@@ -555,6 +585,7 @@ mod tests {
                     outside: Vec::new(),
                     assisted: Vec::new(),
                     prediction: None,
+                    paused: false,
                 },
             },
         );
@@ -588,5 +619,27 @@ mod tests {
         // Nothing kept: nothing to resume, and no retry of it
         exams.restore();
         assert!(matches!(exams.state(), ExamState::Idle));
+    }
+
+    /// A paused attempt is kept, its clusters left stopped as the app opens
+    /// (the agent's tools see no running one); it stays paused then. Only a
+    /// running attempt pauses, only a paused one resumes
+    #[tokio::test]
+    async fn a_paused_attempt_stays_paused_until_resumed() {
+        let exams = exams();
+        with_question(&exams);
+        let paused = ExamState::Paused { attempt: attempt(Mode::Exam), worked: 600_000.0, left: Some(6_600_000.0) };
+        exams.save_attempt(&paused);
+        assert_eq!(kept_clusters(&exams.store), ["cka"]);
+        assert!(saved_running(&exams.store).is_none());
+        exams.restore();
+        assert!(matches!(exams.state(), ExamState::Paused { left: Some(left), .. } if left == 6_600_000.0));
+        assert!(exams.state().exam_in_progress(), "a paused exam is still under way: no assistant");
+        assert!(matches!(exams.pause().await, Err(AppError::Invalid { .. })));
+
+        put(&exams, running(Mode::Practice));
+        assert!(matches!(exams.resume(), Err(AppError::Invalid { .. })));
+        exams.save_attempt(&ExamState::Idle);
+        assert!(kept_clusters(&exams.store).is_empty());
     }
 }

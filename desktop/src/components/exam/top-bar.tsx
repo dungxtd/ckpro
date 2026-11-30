@@ -14,6 +14,7 @@ import {
 	Minimize,
 	Monitor,
 	PanelRight,
+	Pause,
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -27,9 +28,9 @@ export type DeskView = "desktop" | "readme";
 /**
  * The exam desk's top bar. Left: time, the exam and its mode. Right: what is
  * shown (the desktop or its Readme), the desktop's menu (size, resolution,
- * reset) and full screen, then the attempt's own controls: in practice Quit
- * and Finish, and the assistant's side panel button outermost; in an exam
- * only End Exam, as on the real one.
+ * reset) and full screen, then the attempt's own controls: Pause, then in
+ * practice Quit and Finish, and the assistant's side panel button
+ * outermost; in an exam End Exam.
  */
 export function TopBar({
 	attempt,
@@ -43,6 +44,8 @@ export function TopBar({
 	onAssistant,
 	onFinish,
 	onQuit,
+	onPause,
+	pausing,
 }: {
 	attempt: Attempt;
 	startedAt: number | null;
@@ -58,6 +61,10 @@ export function TopBar({
 	onFinish: () => void;
 	/** Practice: leave without grading */
 	onQuit: () => void;
+	/** Put the attempt aside, to resume later */
+	onPause: () => void;
+	/** Pausing now: its button waits */
+	pausing: boolean;
 }) {
 	const practice = attempt.mode === "practice";
 	const fullscreen = useFullscreen();
@@ -107,6 +114,19 @@ export function TopBar({
 			<Separator orientation="vertical" className="h-5 self-center" />
 
 			<div className="flex shrink-0 items-center gap-1.5">
+				<ConfirmDialog
+					tone="default"
+					cancel="Keep working"
+					title={practice ? "Pause the practice?" : "Pause the exam?"}
+					description="Its timer stops, and its clusters, task host and desktop stop until you resume it from the sidebar or Home. Your work on them is kept; windows open on the desktop close."
+					action="Pause"
+					onConfirm={onPause}
+				>
+					<Button size="push" variant="push" disabled={pausing}>
+						<Pause />{" "}
+						<span className="sr-only @2xl:not-sr-only">{pausing ? "Pausing…" : "Pause"}</span>
+					</Button>
+				</ConfirmDialog>
 				{practice && (
 					<ConfirmDialog
 						cancel="Keep working"

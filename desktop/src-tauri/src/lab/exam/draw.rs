@@ -188,6 +188,7 @@ mod tests {
                 outside: Vec::new(),
                 assisted: Vec::new(),
                 prediction: None,
+                paused: false,
             },
         }
     }

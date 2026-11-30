@@ -44,7 +44,7 @@ interface ExamStore extends AttemptUi {
 	/** An exam being started, closed or tried again, until Rust answers: the
 	 * buttons that would ask again wait (Rust refuses a second ask, with an
 	 * error) */
-	pending: "starting" | "ending" | "retrying" | null;
+	pending: "starting" | "ending" | "retrying" | "pausing" | "resuming" | null;
 	/** The state could not be read as the app opened */
 	connectError: string | null;
 
@@ -60,6 +60,10 @@ interface ExamStore extends AttemptUi {
 	end: () => Promise<boolean>;
 	/** Resume (or grade) again an attempt whose resume or grading failed */
 	retry: () => Promise<void>;
+	/** Put the running attempt aside (its time and containers stop); whether it paused */
+	pause: () => Promise<boolean>;
+	/** Resume the paused attempt */
+	resume: () => Promise<void>;
 	select: (index: number) => void;
 	toggleFlag: (questionId: string) => void;
 	showHint: (questionId: string) => void;
@@ -265,6 +269,40 @@ export const useExam = create<ExamStore>()(
 				}
 			},
 
+			pause: async () => {
+				if (get().pending) return false;
+				set(s => {
+					s.pending = "pausing";
+				});
+				try {
+					await examApi.pause();
+					return true;
+				} catch (e) {
+					toast.error(errorText(e));
+					return false;
+				} finally {
+					set(s => {
+						s.pending = null;
+					});
+				}
+			},
+
+			resume: async () => {
+				if (get().pending) return;
+				set(s => {
+					s.pending = "resuming";
+				});
+				try {
+					await examApi.resume();
+				} catch (e) {
+					toast.error(errorText(e));
+				} finally {
+					set(s => {
+						s.pending = null;
+					});
+				}
+			},
+
 			end: async () => {
 				if (get().pending) return false;
 				set(s => {
@@ -356,6 +394,14 @@ export const useExam = create<ExamStore>()(
 		{ name: "ckpro-exam", enabled: import.meta.env.DEV }
 	)
 );
+
+/** The attempt owns the window (ExamGuard keeps it on /exam): any phase but
+ * none, or paused (put aside, the app free meanwhile) */
+export const ownsWindow = (state: ExamState | null) =>
+	state !== null && state.phase !== "idle" && state.phase !== "paused";
+
+/** The attempt put aside, to resume */
+export const usePaused = () => useExam(s => (s.state?.phase === "paused" ? s.state : null));
 
 /** An exam being started, closed or tried again: the buttons that would
  * start another wait */

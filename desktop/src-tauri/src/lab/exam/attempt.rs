@@ -16,38 +16,63 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 
+/// How a kept attempt's time goes on once it is back
+enum Clock {
+    /// It was running when the app quit: its time ran on meanwhile
+    Ran { started_at: f64, ends_at: Option<f64> },
+    /// It was paused: its time stood still
+    Stood { worked: f64, left: Option<f64> },
+}
+
 impl Exams {
-    /// Resume the attempt that was running when the app quit: start its
-    /// clusters, task host and desktop again and wait for the clusters. An
-    /// exam whose time ran out meanwhile is graded then.
+    /// Bring back the attempt kept when the app quit: a running one has its
+    /// clusters, task host and desktop started again (an exam whose time ran
+    /// out meanwhile is graded then); a paused one stays paused.
     pub fn restore(self: &Arc<Self>) {
+        self.bring_back(false);
+    }
+
+    /// The kept attempt back; a paused one only when `wake` (the candidate
+    /// resumed it, or tries a failed resume again): its clusters, task host
+    /// and desktop started again and waited for, then its time goes on
+    fn bring_back(self: &Arc<Self>, wake: bool) {
         let Some(saved) = self.store.attempt::<SavedAttempt>().ok().flatten() else { return };
-        let ExamState::Running { attempt, started_at, ends_at } = saved.state else { return };
-        tracing::info!(attempt = %attempt.id, "resuming the running attempt");
         *self.session.locked() = saved.questions;
+        let (attempt, clock) = match saved.state {
+            ExamState::Running { attempt, started_at, ends_at } => (attempt, Clock::Ran { started_at, ends_at }),
+            ExamState::Paused { attempt, worked, left } if wake => (attempt, Clock::Stood { worked, left }),
+            paused @ ExamState::Paused { .. } => return self.set(paused),
+            _ => return,
+        };
+        let from_pause = matches!(clock, Clock::Stood { .. });
+        tracing::info!(attempt = %attempt.id, from_pause, "resuming the attempt");
 
         let mut steps: Vec<String> = attempt.clusters.iter().map(|c| format!("Starting cluster {c}")).collect();
         steps.extend(["Starting the task host", "Starting the exam desktop", "Waiting for the clusters"].map(String::from));
-        let op = self.activities.begin("Resuming your exam", steps);
-        self.set(ExamState::Resuming { attempt: attempt.clone(), activity: op.id() });
+        let op = self.activities.begin(format!("Resuming {}", attempt.title), steps);
+        self.set(ExamState::Resuming { attempt: attempt.clone(), activity: op.id(), from_pause });
         let this = self.clone();
         tauri::async_runtime::spawn(async move {
             let id = op.id();
-            match op.end(this.resume(&attempt, id).await) {
-                Ok(()) => match ends_at {
-                    Some(ends_at) if ends_at <= now_ms() => {
-                        this.grade_and_finish(attempt, started_at, Some("Time ran out while CKPro was closed".into())).await
+            if let Err(e) = op.end(this.start_again(&attempt, id).await) {
+                return this.set(ExamState::Failed { attempt: Some(attempt), message: e.to_string(), activity: Some(id), resumable: true });
+            }
+            let now = now_ms();
+            // Paused, it goes on as if no time had passed
+            let (started_at, ends_at) = match clock {
+                Clock::Ran { started_at, ends_at } => (started_at, ends_at),
+                Clock::Stood { worked, left } => (now - worked, left.map(|left| now + left)),
+            };
+            match ends_at {
+                Some(ends_at) if ends_at <= now => {
+                    this.grade_and_finish(attempt, started_at, Some("Time ran out while CKPro was closed".into())).await
+                }
+                _ => {
+                    let attempt_id = attempt.id.clone();
+                    this.set(ExamState::Running { attempt, started_at, ends_at });
+                    if let Some(ends_at) = ends_at {
+                        this.submit_at(attempt_id, ends_at);
                     }
-                    _ => {
-                        let attempt_id = attempt.id.clone();
-                        this.set(ExamState::Running { attempt, started_at, ends_at });
-                        if let Some(ends_at) = ends_at {
-                            this.submit_at(attempt_id, ends_at);
-                        }
-                    }
-                },
-                Err(e) => {
-                    this.set(ExamState::Failed { attempt: Some(attempt), message: e.to_string(), activity: Some(id), resumable: true })
                 }
             }
         });
@@ -62,11 +87,48 @@ impl Exams {
         if !matches!(self.state(), ExamState::Failed { resumable: true, .. }) {
             return Err(AppError::invalid("there is nothing to try again"));
         }
-        self.restore();
+        self.bring_back(true);
         Ok(())
     }
 
-    async fn resume(&self, attempt: &Attempt, activity: u32) -> AppResult<()> {
+    /// Put the running attempt aside until `resume`: its time stops, and its
+    /// clusters, task host and desktop stop, the work on them kept (the
+    /// windows open on the desktop close)
+    pub async fn pause(&self) -> AppResult<()> {
+        let Ok(_busy) = self.busy.try_lock() else {
+            return Err(AppError::invalid("wait for the exam to finish what it is doing"));
+        };
+        let ExamState::Running { mut attempt, started_at, ends_at } = self.state() else {
+            return Err(AppError::invalid("no exam is running"));
+        };
+        let now = now_ms();
+        attempt.paused = true;
+        let clusters = attempt.clusters.clone();
+        tracing::info!(attempt = %attempt.id, "pausing the attempt");
+        // Paused from now: the guard lets go, the time's submit finds nothing running
+        self.set(ExamState::Paused { attempt, worked: now - started_at, left: ends_at.map(|ends_at| (ends_at - now).max(0.0)) });
+        let named = [self.jumphost.name.clone(), self.desktop.clone()];
+        // What still runs only costs memory: the resume starts what stopped
+        if let Err(e) = docker::quit(docker::OnQuit::Stop, &clusters, &named).await {
+            tracing::warn!(error = %e, "stopping the paused attempt");
+        }
+        Ok(())
+    }
+
+    /// Resume the paused attempt: its clusters, task host and desktop start
+    /// again, then its time goes on where it stopped
+    pub fn resume(self: &Arc<Self>) -> AppResult<()> {
+        let Ok(_busy) = self.busy.try_lock() else {
+            return Err(AppError::invalid("wait for the exam to finish what it is doing"));
+        };
+        if !matches!(self.state(), ExamState::Paused { .. }) {
+            return Err(AppError::invalid("no exam is paused"));
+        }
+        self.bring_back(true);
+        Ok(())
+    }
+
+    async fn start_again(&self, attempt: &Attempt, activity: u32) -> AppResult<()> {
         let op = self.activities.handle(activity);
         // The app may start before Docker does (both at login, or after a restart)
         let docker = docker::wait(std::time::Duration::from_secs(120), || op.detail("Waiting for Docker to start…")).await?;
@@ -135,6 +197,9 @@ impl Exams {
             return Err(AppError::busy("an exam is already in progress"));
         };
         let pack = self.pack();
+        if matches!(self.state(), ExamState::Paused { .. }) {
+            return Err(AppError::busy("an attempt is paused: resume it or close it first"));
+        }
         if matches!(
             self.state(),
             ExamState::Preparing { .. }
@@ -196,6 +261,7 @@ impl Exams {
                 })
                 .collect(),
             clusters: clusters.keys().cloned().collect(),
+            paused: false,
         };
         let allowed = self.allowed_docs(&exam.certification, &questions);
         *self.session.locked() = questions;
@@ -365,6 +431,10 @@ impl Exams {
                     op.log(format!("could not remove the desktop: {e}"));
                 }
                 op.step(step + 1, None);
+                // Stopped while the attempt was paused: the app's task host runs again
+                if let Err(e) = crate::runtime::infra::start_existing(&docker, &self.jumphost.name).await {
+                    op.log(format!("could not start the task host: {e}"));
+                }
                 if let Err(e) = self.jumphost.refresh_access(&docker, &self.kind, &jumphost::app_placement(&self.kind)).await {
                     op.log(format!("could not update the task host: {e}"));
                 }

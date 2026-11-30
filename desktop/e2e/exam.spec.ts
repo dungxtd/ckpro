@@ -80,6 +80,46 @@ test("the desk fills the screen from its bar", async ({ page }) => {
 	]);
 });
 
+test("a paused attempt frees the app, and resumes from the sidebar or Home", async ({ page }) => {
+	await launch(page, "/exam", {
+		...desk,
+		exam_state: running("exam"),
+		pause_exam: null,
+		resume_exam: null,
+		end_exam: null,
+	});
+	await page.getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(page.getByRole("alertdialog", { name: "Pause the exam?" })).toBeVisible();
+	await page.getByRole("button", { name: "Pause", exact: true }).last().click();
+	expect(await calls(page, "pause_exam")).toHaveLength(1);
+	// Rust says it paused, its time stood at 1h50 left: the app is free
+	const paused = { phase: "paused", attempt: attempt("exam"), worked: 600_000, left: 6_600_000 };
+	await emit(page, "exam-changed", paused);
+	await expect(page).toHaveURL(/\/$/);
+	const row = page.getByRole("button", {
+		name: /CKA Practice Lab - Core Concepts.*Paused, 01:50:00 left/,
+	});
+	await row.click();
+	expect(await calls(page, "resume_exam")).toHaveLength(1);
+	await page.getByRole("button", { name: "Resume", exact: true }).click();
+	expect(await calls(page, "resume_exam")).toHaveLength(2);
+
+	// Closed from the row's menu, once confirmed
+	await row.click({ button: "right" });
+	await page.getByRole("menuitem", { name: "Close and clean up…" }).click();
+	await page.getByRole("button", { name: "Close", exact: true }).click();
+	expect(await calls(page, "end_exam")).toHaveLength(1);
+
+	// Resuming owns the window again
+	await emit(page, "exam-changed", {
+		phase: "resuming",
+		attempt: attempt("exam"),
+		activity: 1,
+		from_pause: true,
+	});
+	await expect(page).toHaveURL(/\/exam$/);
+});
+
 test("moving between questions and flagging one is kept for the attempt", async ({ page }) => {
 	await launch(page, "/exam", { ...desk, exam_state: running("exam") });
 	await page.getByRole("button", { name: "Next question" }).click();

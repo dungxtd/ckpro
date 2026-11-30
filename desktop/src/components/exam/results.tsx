@@ -102,6 +102,8 @@ export function Results({ attempt, result }: { attempt: Attempt; result: ExamRes
 				<div className="text-muted-foreground text-sm tabular-nums">
 					{full} of {plural(result.questions.length, "question")} in full · pass line {pass}%{" · "}
 					{exam ? `${minutes} of ${exam.duration_minutes} min` : `${minutes} min`}
+					{/* Its time stood still meanwhile: the minutes are those worked */}
+					{result.paused && " · paused on the way"}
 				</div>
 				<PredictionLine
 					certification={attempt.certification}

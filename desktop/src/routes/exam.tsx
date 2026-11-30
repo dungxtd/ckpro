@@ -50,7 +50,9 @@ function ExamPhase() {
 	if (!state) return <Loading fill label="Loading the exam…" />;
 
 	switch (state.phase) {
+		// Paused: the app is free meanwhile; the sidebar and Home resume it
 		case "idle":
+		case "paused":
 			return <Navigate to="/" replace />;
 		case "preparing":
 			return (
@@ -65,7 +67,11 @@ function ExamPhase() {
 				<ActivityPage
 					id={state.activity}
 					subtitle={state.attempt.title}
-					note="CKPro was closed during this exam. Its clusters and desktop are starting again; the exam timer kept running."
+					note={
+						state.from_pause
+							? "Its clusters and desktop are starting again; its time goes on where it stopped."
+							: "CKPro was closed during this exam. Its clusters and desktop are starting again; the exam timer kept running."
+					}
 				/>
 			);
 		case "running":

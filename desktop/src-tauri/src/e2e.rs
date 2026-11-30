@@ -509,6 +509,27 @@ async fn exam_engine_practice_and_exam_modes() {
         exec::run(&docker, desktop, &["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5901"], &[], None).await.is_ok_and(|o| o.exit_code == 0)
     })
     .await;
+    // Paused: its time stands and its containers stop; the app reopened
+    // leaves it paused; resumed, its time goes on from where it stood and
+    // the work is still there
+    resumed.pause().await.unwrap();
+    assert!(matches!(resumed.state(), ExamState::Paused { left: Some(_), .. }));
+    for name in [f.jumphost.name.as_str(), desktop] {
+        let running = docker.inspect_container(name, None).await.unwrap().state.and_then(|s| s.running);
+        assert_eq!(running, Some(false), "{name} stopped");
+    }
+    let again = reopen();
+    again.restore();
+    assert!(matches!(again.state(), ExamState::Paused { .. }));
+    again.resume().unwrap();
+    eventually("a paused exam resumes, its end moved on by the pause", 90, async || {
+        matches!(again.state(), ExamState::Running { attempt: ref a, ends_at: Some(end), .. }
+            if a.id == attempt.id && a.paused && end > ends_at.unwrap_or_default())
+    })
+    .await;
+    let (exit, out) = lab::checks::run_script(&docker, &f.jumphost.name, cluster, "cat /tmp/exam/answer.txt", 60).await.unwrap();
+    assert!(exit == 0 && out.contains("in-progress"), "{out}");
+    println!("ok: paused and resumed, the work kept");
     exams.submit().unwrap();
     eventually(
         "exam graded, unsolved fails",

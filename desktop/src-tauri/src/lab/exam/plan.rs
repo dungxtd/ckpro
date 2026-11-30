@@ -257,6 +257,7 @@ mod tests {
                 outside: Vec::new(),
                 assisted: Vec::new(),
                 prediction: None,
+                paused: false,
             },
         };
         let now = 1_800_000_000_000.0;

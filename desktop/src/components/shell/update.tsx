@@ -7,7 +7,7 @@ import { CircleAlert, CircleArrowUp, Download, TriangleAlert } from "lucide-reac
 import { type ReactNode, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { useExam } from "@/stores/exam";
+import { ownsWindow, useExam } from "@/stores/exam";
 import {
 	updateActions as actions,
 	isRequired,
@@ -308,8 +308,7 @@ export function useMenuCheck() {
 	useEffect(() => {
 		let watching: (() => void) | undefined;
 		const stop = updateApi.onCheckAsked(() => {
-			const exam = useExam.getState().state;
-			if (exam && exam.phase !== "idle") return;
+			if (ownsWindow(useExam.getState().state)) return;
 			watching?.();
 			const id = toast.loading("Checking for updates…");
 			const give = setTimeout(() => {

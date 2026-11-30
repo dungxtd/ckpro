@@ -561,6 +561,20 @@ pub fn submit_exam(exams: State<'_, Arc<Exams>>) -> AppResult<()> {
     exams.inner().submit()
 }
 
+/// Put the running attempt aside: its time and its containers stop.
+#[tauri::command]
+#[specta::specta]
+pub async fn pause_exam(exams: State<'_, Arc<Exams>>) -> AppResult<()> {
+    exams.inner().pause().await
+}
+
+/// Resume the paused attempt where it stopped.
+#[tauri::command]
+#[specta::specta]
+pub fn resume_exam(exams: State<'_, Arc<Exams>>) -> AppResult<()> {
+    exams.inner().resume()
+}
+
 /// Resume (or grade) again the attempt whose resume or grading failed.
 #[tauri::command]
 #[specta::specta]

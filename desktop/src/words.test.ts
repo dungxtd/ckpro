@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { certName, dateTime, NONE, shortDay, startLabel } from "@/words";
+import { certName, dateTime, NONE, pausedTime, shortDay, startLabel } from "@/words";
 
 describe("words", () => {
 	it("writes a certification in capitals", () => {
@@ -24,5 +24,10 @@ describe("dateTime", () => {
 		expect(dateTime(new Date(2026, 10, 14, 9, 5).getTime(), now)).toMatch(/^Today, /);
 		expect(dateTime(new Date(2026, 10, 12, 9, 5).getTime(), now)).toMatch(/2026/);
 		expect(dateTime(null, now)).toBe(NONE);
+	});
+
+	it("words a paused attempt's time as its timer stood", () => {
+		expect(pausedTime({ worked: 600_000, left: 6_600_000 })).toBe("01:50:00 left");
+		expect(pausedTime({ worked: 1_513_000, left: null })).toBe("00:25:13 spent");
 	});
 });

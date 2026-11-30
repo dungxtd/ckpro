@@ -172,6 +172,7 @@ pub fn seed(dir: &Path, pack: &LoadedPack) -> Result<String, String> {
                 outside: vec![],
                 assisted: vec![],
                 prediction: None,
+                paused: false,
             },
         };
         store.add_history(&id, exam_id, entry.result.finished_at, &entry).map_err(|e| e.to_string())?;

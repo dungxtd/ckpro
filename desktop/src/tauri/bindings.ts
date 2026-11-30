@@ -185,6 +185,10 @@ export const commands = {
 	submitExam: () => typedError<null, AppError>(__TAURI_INVOKE("submit_exam")),
 	/**  Resume (or grade) again the attempt whose resume or grading failed. */
 	retryExam: () => typedError<null, AppError>(__TAURI_INVOKE("retry_exam")),
+	/**  Put the running attempt aside: its time and its containers stop. */
+	pauseExam: () => typedError<null, AppError>(__TAURI_INVOKE("pause_exam")),
+	/**  Resume the paused attempt where it stopped. */
+	resumeExam: () => typedError<null, AppError>(__TAURI_INVOKE("resume_exam")),
 	/**  Cancel preparation, or close the attempt and delete its clusters. */
 	endExam: () => typedError<null, AppError>(__TAURI_INVOKE("end_exam")),
 	/**  Practice mode: grade one question now. */
@@ -455,6 +459,8 @@ export type Attempt_Deserialize = {
 	questions: QuestionView_Deserialize[],
 	/**  Clusters the attempt runs on (deleted when it ends) */
 	clusters: string[],
+	/**  It was paused at some point (its time stopped meanwhile) */
+	paused?: boolean,
 };
 
 export type Attempt_Serialize = {
@@ -467,6 +473,8 @@ export type Attempt_Serialize = {
 	questions: QuestionView_Serialize[],
 	/**  Clusters the attempt runs on (deleted when it ends) */
 	clusters: string[],
+	/**  It was paused at some point (its time stopped meanwhile) */
+	paused: boolean,
 };
 
 export type CheckResult = {
@@ -989,6 +997,8 @@ export type ExamResult_Deserialize = {
 	 *  (as readiness gives it: none while too little is measured)
 	 */
 	prediction?: Prediction_Deserialize | null,
+	/**  The attempt was paused at some point: its time stopped meanwhile */
+	paused?: boolean,
 };
 
 export type ExamResult_Serialize = {
@@ -1007,6 +1017,8 @@ export type ExamResult_Serialize = {
 	 *  (as readiness gives it: none while too little is measured)
 	 */
 	prediction: Prediction_Serialize | null,
+	/**  The attempt was paused at some point: its time stopped meanwhile */
+	paused: boolean,
 };
 
 /**  How a certification's exams are sorted in the sidebar */
@@ -1025,10 +1037,19 @@ export type ExamState = ExamState_Serialize | ExamState_Deserialize;
 export type ExamState_Deserialize = { phase: "idle" } | 
 /**  Creating its clusters, desktop and tasks; progress in `activity` */
 { phase: "preparing"; attempt: Attempt_Deserialize; activity: number } | 
-/**  Starting its clusters and desktop again after the app reopened */
-{ phase: "resuming"; attempt: Attempt_Deserialize; activity: number } | 
+/**
+ *  Starting its clusters and desktop again: after the app reopened, or
+ *  `from_pause`, the candidate resumed it (its time stood still)
+ */
+{ phase: "resuming"; attempt: Attempt_Deserialize; activity: number; from_pause?: boolean } | 
 /**  `ends_at` is unset in practice mode (no time limit) */
 { phase: "running"; attempt: Attempt_Deserialize; started_at: number | null; ends_at?: number | null } | 
+/**
+ *  Put aside by the candidate, its clusters, task host and desktop
+ *  stopped (the work on them kept) and its time stopped: `worked` the
+ *  milliseconds spent on it so far, `left` those it had left (exam mode)
+ */
+{ phase: "paused"; attempt: Attempt_Deserialize; worked: number | null; left?: number | null } | 
 /**
  *  `scores` fills in as each question is graded; `note` says why grading
  *  started when the candidate did not submit (time ran out while closed)
@@ -1045,10 +1066,19 @@ export type ExamState_Deserialize = { phase: "idle" } |
 export type ExamState_Serialize = { phase: "idle" } | 
 /**  Creating its clusters, desktop and tasks; progress in `activity` */
 { phase: "preparing"; attempt: Attempt_Serialize; activity: number } | 
-/**  Starting its clusters and desktop again after the app reopened */
-{ phase: "resuming"; attempt: Attempt_Serialize; activity: number } | 
+/**
+ *  Starting its clusters and desktop again: after the app reopened, or
+ *  `from_pause`, the candidate resumed it (its time stood still)
+ */
+{ phase: "resuming"; attempt: Attempt_Serialize; activity: number; from_pause: boolean } | 
 /**  `ends_at` is unset in practice mode (no time limit) */
 { phase: "running"; attempt: Attempt_Serialize; started_at: number | null; ends_at: number | null } | 
+/**
+ *  Put aside by the candidate, its clusters, task host and desktop
+ *  stopped (the work on them kept) and its time stopped: `worked` the
+ *  milliseconds spent on it so far, `left` those it had left (exam mode)
+ */
+{ phase: "paused"; attempt: Attempt_Serialize; worked: number | null; left: number | null } | 
 /**
  *  `scores` fills in as each question is graded; `note` says why grading
  *  started when the candidate did not submit (time ran out while closed)

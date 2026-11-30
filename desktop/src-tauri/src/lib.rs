@@ -84,7 +84,7 @@ fn busy(app: &tauri::AppHandle) -> update::policy::Busy {
             | S::Running { attempt, .. }
             | S::Grading { attempt, .. }
             | S::Ending { attempt, .. } => busy.attempt = Some(attempt.mode),
-            S::Failed { resumable: true, .. } => busy.kept = true,
+            S::Paused { .. } | S::Failed { resumable: true, .. } => busy.kept = true,
             _ => {}
         }
     }
@@ -198,6 +198,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::start_exam,
             commands::submit_exam,
             commands::retry_exam,
+            commands::pause_exam,
+            commands::resume_exam,
             commands::end_exam,
             commands::check_question,
             commands::question_solution,
@@ -398,8 +400,9 @@ pub fn run() {
             // The assistant runs where its settings say
             app.state::<ai::Coach>().apply(&ai::policy::AgentSettings::load_or_guarded(&store));
             // Docker, the clusters and the guard; the attempt being resumed
-            // starts its own clusters, task host and desktop
-            let resuming = lab::exam::saved_running(&store).map(|(attempt, _)| attempt.clusters).unwrap_or_default();
+            // starts its own clusters, task host and desktop, a paused one
+            // leaves them stopped
+            let resuming = lab::exam::kept_clusters(&store);
             let jobs = Arc::new(cluster::jobs::Jobs::new(env.clone()));
             app.manage(jobs.clone());
             runtime::monitor::start(env.clone(), kind.clone(), infra.clone(), activities.clone(), guard.clone(), jobs, resuming);

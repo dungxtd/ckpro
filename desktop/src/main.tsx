@@ -45,7 +45,7 @@ import { SHORTCUTS } from "@/shortcuts";
 import { useActivities } from "@/stores/activity";
 import { useCoach } from "@/stores/coach";
 import { useEnvironment } from "@/stores/environment";
-import { useExam } from "@/stores/exam";
+import { ownsWindow, useExam } from "@/stores/exam";
 import { useSettings } from "@/stores/settings";
 import { useStudy } from "@/stores/study";
 import { releaseUrl, useUpdate } from "@/stores/update";
@@ -57,7 +57,7 @@ function Layout() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	// An attempt in progress: ExamGuard moves to it; nothing flashes meanwhile
-	const busy = useExam(s => s.state !== null && s.state.phase !== "idle");
+	const busy = useExam(s => ownsWindow(s.state));
 	const folded = useSettings(s => s.settings.sidebar_folded);
 	const update = useSettings(s => s.update);
 	const [searching, setSearching] = useState(false);
@@ -181,11 +181,11 @@ function UpdateRestarting() {
 	return version ? <Restarting version={version} /> : null;
 }
 
-/** An attempt in progress owns the window until it is closed. */
+/** An attempt in progress owns the window until it is closed (or paused). */
 function ExamGuard() {
-	const phase = useExam(s => s.state?.phase);
+	const owns = useExam(s => ownsWindow(s.state));
 	const { pathname } = useLocation();
-	if (phase && phase !== "idle" && pathname !== "/exam") return <Navigate to="/exam" replace />;
+	if (owns && pathname !== "/exam") return <Navigate to="/exam" replace />;
 	return null;
 }
 

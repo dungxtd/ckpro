@@ -67,7 +67,7 @@ export function RunningExam({
 	startedAt: number | null;
 	endsAt: number | null;
 }) {
-	const { current, flagged, select, toggleFlag, submit, end } = useExam(
+	const { current, flagged, select, toggleFlag, submit, end, pause, pausing } = useExam(
 		useShallow(s => ({
 			current: s.current,
 			flagged: s.flagged,
@@ -75,6 +75,8 @@ export function RunningExam({
 			toggleFlag: s.toggleFlag,
 			submit: s.submit,
 			end: s.end,
+			pause: s.pause,
+			pausing: s.pending === "pausing",
 		}))
 	);
 	// Practice mode: the assistant pane beside the desktop (never in exam mode)
@@ -137,6 +139,8 @@ export function RunningExam({
 				onAssistant={setAssistantOpen}
 				onFinish={submit}
 				onQuit={end}
+				onPause={pause}
+				pausing={pausing}
 			/>
 			<div ref={desk} className="flex min-h-0 flex-1">
 				{/* Nothing to select: the question's values copy on click, as on the exam */}
