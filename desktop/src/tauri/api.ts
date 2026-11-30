@@ -302,8 +302,8 @@ export const updateApi = {
 	onCheckAsked: async (on: () => void) => events.updateCheckAsked.listen(() => on()),
 };
 
-/** The app's own window: its theme (title bar buttons, menus) and, on
- * Windows, the caption buttons the title bar draws */
+/** The app's own window: its theme (title bar buttons, menus), full screen
+ * (the exam desk) and, on Windows, the caption buttons the title bar draws */
 export const windowApi = {
 	setTheme: (theme: "light" | "dark" | null) => getCurrentWindow().setTheme(theme),
 	isMaximized: () => getCurrentWindow().isMaximized(),
@@ -311,6 +311,8 @@ export const windowApi = {
 	onResized: (f: () => void) => getCurrentWindow().onResized(f),
 	minimize: () => getCurrentWindow().minimize(),
 	toggleMaximize: () => getCurrentWindow().toggleMaximize(),
+	isFullscreen: () => getCurrentWindow().isFullscreen(),
+	setFullscreen: (on: boolean) => getCurrentWindow().setFullscreen(on),
 	close: () => getCurrentWindow().close(),
 };
 

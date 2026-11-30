@@ -72,6 +72,14 @@ test("the exam is timed, has no hints, checks or assistant, and End Exam grades 
 	expect(await calls(page, "submit_exam")).toHaveLength(1);
 });
 
+test("the desk fills the screen from its bar", async ({ page }) => {
+	await launch(page, "/exam", { ...desk, exam_state: running("exam") });
+	await page.getByRole("button", { name: "Full screen", exact: true }).click();
+	expect(await calls(page, "plugin:window|set_fullscreen")).toEqual([
+		{ label: "main", value: true },
+	]);
+});
+
 test("moving between questions and flagging one is kept for the attempt", async ({ page }) => {
 	await launch(page, "/exam", { ...desk, exam_state: running("exam") });
 	await page.getByRole("button", { name: "Next question" }).click();

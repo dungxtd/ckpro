@@ -6,20 +6,30 @@ import { SegmentedControl } from "@ckpro/ui/components/segmented-control";
 import { Separator } from "@ckpro/ui/components/separator";
 import { mac } from "@ckpro/ui/lib/platform";
 import { cn } from "@ckpro/ui/lib/utils";
-import { BookOpen, Flag, LogOut, Monitor, PanelRight, X } from "lucide-react";
+import {
+	BookOpen,
+	Flag,
+	LogOut,
+	Maximize,
+	Minimize,
+	Monitor,
+	PanelRight,
+	X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { DesktopMenu, type DesktopMenuProps } from "@/components/exam/desktop-menu";
 import { Timer } from "@/components/exam/timer";
 import { WindowControls } from "@/components/shell/window-controls";
-import type { Attempt } from "@/tauri/api";
+import { type Attempt, windowApi } from "@/tauri/api";
 
 export type DeskView = "desktop" | "readme";
 
 /**
  * The exam desk's top bar. Left: time, the exam and its mode. Right: what is
- * shown (the desktop or its Readme) and the desktop's menu (size, resolution,
- * reset), then the attempt's own controls: in practice Quit and Finish,
- * and the assistant's side panel button outermost; in an exam only End
- * Exam, as on the real one.
+ * shown (the desktop or its Readme), the desktop's menu (size, resolution,
+ * reset) and full screen, then the attempt's own controls: in practice Quit
+ * and Finish, and the assistant's side panel button outermost; in an exam
+ * only End Exam, as on the real one.
  */
 export function TopBar({
 	attempt,
@@ -50,6 +60,7 @@ export function TopBar({
 	onQuit: () => void;
 }) {
 	const practice = attempt.mode === "practice";
+	const fullscreen = useFullscreen();
 	return (
 		// Labels give way to icons as the window narrows (container queries);
 		// it moves the window, and has the window's buttons: macOS's float at
@@ -58,7 +69,8 @@ export function TopBar({
 			data-tauri-drag-region
 			className={cn(
 				"@container flex h-12 shrink-0 items-center gap-3 border-border border-b pr-3",
-				mac ? "pl-20" : "pl-3"
+				// Full screen, macOS hides its window buttons
+				mac && !fullscreen ? "pl-20" : "pl-3"
 			)}
 		>
 			<Timer startedAt={startedAt} endsAt={endsAt} />
@@ -80,6 +92,16 @@ export function TopBar({
 					]}
 				/>
 				<DesktopMenu {...desktop} />
+				<IconButton
+					variant="plain"
+					size="bar"
+					active={fullscreen}
+					aria-pressed={fullscreen}
+					aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+					onClick={() => windowApi.setFullscreen(!fullscreen)}
+				>
+					{fullscreen ? <Minimize /> : <Maximize />}
+				</IconButton>
 			</div>
 
 			<Separator orientation="vertical" className="h-5 self-center" />
@@ -146,4 +168,19 @@ function ViewLabel({ icon: Icon, text }: { icon: typeof Monitor; text: string })
 			<span className="sr-only @4xl:not-sr-only">{text}</span>
 		</span>
 	);
+}
+
+/** Whether the window fills the screen: from the button, the system's own
+ * (macOS' green button, its shortcut), read on every resize */
+function useFullscreen() {
+	const [fullscreen, setFullscreen] = useState(false);
+	useEffect(() => {
+		const read = () => windowApi.isFullscreen().then(setFullscreen);
+		read();
+		const stop = windowApi.onResized(read);
+		return () => {
+			stop.then(fn => fn());
+		};
+	}, []);
+	return fullscreen;
 }

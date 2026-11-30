@@ -215,6 +215,8 @@ export const defaults: Partial<Results> & Record<string, Reply> = {
 	telemetry_configure: null,
 	"plugin:window|set_theme": null,
 	"plugin:window|is_maximized": false,
+	"plugin:window|is_fullscreen": false,
+	"plugin:window|set_fullscreen": null,
 };
 
 /** The day the tests live on: the sample data is around it */
