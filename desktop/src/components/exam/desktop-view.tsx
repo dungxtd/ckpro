@@ -7,6 +7,7 @@ import RFB from "@novnc/novnc";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { connectClipboard } from "@/components/exam/desktop-clipboard";
+import { stuckModifiers } from "@/components/exam/desktop-keys";
 import { desktopApi, errorText } from "@/tauri/api";
 
 /** noVNC internals the HiDPI resize hooks into (no public API for it) */
@@ -16,6 +17,12 @@ type Internals = {
 	_requestRemoteResize(): void;
 	_screenSize(): { w: number; h: number };
 	_sendMouse(x: number, y: number, mask: number): void;
+	_keyboard: {
+		/** The keys the desktop was told are down, by code, and their keysyms */
+		_keyDownList: Record<string, number>;
+		_sendKeyEvent(keysym: number, code: string, down: boolean): void;
+		_allKeysUp(): void;
+	};
 };
 
 /** The element noVNC routes a press's events through while it lasts */
@@ -145,6 +152,22 @@ export function DesktopView({
 				},
 				true
 			);
+			// A modifier whose release the desktop never got stays held there:
+			// macOS's ⌘ (sent as Alt) let go after the focus left the desktop, or
+			// eaten by a system shortcut, and every key after it opens the
+			// terminal's menus. Each key and press on the desktop says which
+			// modifiers are really down: the others are released first; and
+			// all are, as the focus leaves it
+			const keyboard = internals._keyboard;
+			const release = (e: KeyboardEvent | MouseEvent) => {
+				for (const code of stuckModifiers(Object.keys(keyboard._keyDownList), e)) {
+					const keysym = keyboard._keyDownList[code];
+					if (keysym !== undefined) keyboard._sendKeyEvent(keysym, code, false);
+				}
+			};
+			for (const type of ["keydown", "keyup", "mousedown"] as const)
+				internals._canvas.addEventListener(type, release, true);
+			internals._canvas.addEventListener("blur", () => keyboard._allKeysUp());
 			rfb.resizeSession = true;
 			rfb.scaleViewport = true;
 			rfb.focusOnClick = true;
