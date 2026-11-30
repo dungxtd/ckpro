@@ -57,9 +57,13 @@ COPY gtk.css /home/candidate/.config/gtk-3.0/gtk.css
 COPY terminal.desktop firefox.desktop codium.desktop keyboard.desktop /home/candidate/Desktop/
 # Xfce's own default panels, as on the exam: the dark top bar (menu, windows,
 # clock with the date, the user) and the dock (show desktop, terminal, files,
-# browser, app finder, folders). Copied, not migrated, so no first-run dialog
+# browser, app finder, folders), always shown: Xfce's hides it away from the
+# pointer. Copied, not migrated, so no first-run dialog
 RUN conf=/home/candidate/.config/xfce4 \
  && cp /etc/xdg/xfce4/panel/default.xml $conf/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
+ && sed -i 's|<property name="autohide-behavior" type="uint" value="1"/>|<property name="autohide-behavior" type="uint" value="0"/>|' \
+      $conf/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
+ && ! grep -q 'name="autohide-behavior" type="uint" value="[12]"' $conf/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
  && sed -i 's|<property name="plugin-8" type="string" value="clock"/>|<property name="plugin-8" type="string" value="clock"><property name="digital-layout" type="uint" value="3"/><property name="digital-time-format" type="string" value="%a %d %b, %H:%M"/></property>|' \
       $conf/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
  && for launcher in 13:xfce4-terminal-emulator 14:xfce4-file-manager 15:xfce4-web-browser 16:xfce4-appfinder; do \

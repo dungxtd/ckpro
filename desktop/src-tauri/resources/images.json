@@ -18,7 +18,7 @@
   },
   {
     "args": {},
-    "image": "ghcr.io/dungxtd/ckpro-desktop:e40c0426",
+    "image": "ghcr.io/dungxtd/ckpro-desktop:7beb6ede",
     "name": "desktop"
   }
 ]
