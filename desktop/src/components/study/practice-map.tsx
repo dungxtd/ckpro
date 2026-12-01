@@ -1,5 +1,6 @@
 import { FadeScroll } from "@ckpro/ui/components/fade-scroll";
 import { Swatch } from "@ckpro/ui/components/swatch";
+import { useElementSize } from "@ckpro/ui/hooks/use-element-size";
 import { reducedMotion } from "@ckpro/ui/lib/motion";
 import { cn } from "@ckpro/ui/lib/utils";
 import type * as React from "react";
@@ -18,6 +19,8 @@ const leftIn = (scroller: HTMLElement, el: HTMLElement) =>
 const ACTIVITY = ["bg-fill-quiet", "bg-success/30", "bg-success/55", "bg-success/80", "bg-success"];
 const SCORE = ["bg-fill-quiet", "bg-warning/60", "bg-success/35", "bg-success/65", "bg-success"];
 const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
+/** The room between squares, px */
+const GAP = 3;
 /** Plans this far ahead are drawn quietly: the next two weeks stand out */
 const NEAR_DAYS = 14;
 
@@ -29,7 +32,8 @@ const short = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", mon
  * to the last exam aimed at or day planned, four weeks ahead at least
  * (`mapEnd`): the past tinted by time practised (`activity`)
  * or by best score (`score`), planned days ringed, exam days filled, today
- * ringed. Squares keep their size: a longer preparation scrolls sideways,
+ * ringed. Squares keep their size: with `fill` the weeks fill the room,
+ * reaching back before the first day; a longer preparation scrolls sideways,
  * opened with today two-thirds across, fading where there is more, and a chip
  * at the edge reaches the next exam out of view. With `lanes`, each exam's
  * preparation is a bar over the weeks. A day picked opens it (`onPick`)
@@ -43,6 +47,7 @@ export function PracticeMap({
 	pass,
 	planned,
 	lanes = false,
+	fill = false,
 	cell = 13,
 	picked,
 	onPick,
@@ -59,6 +64,8 @@ export function PracticeMap({
 	/** Planned days: the certifications planned for */
 	planned: Map<string, string[]>;
 	lanes?: boolean;
+	/** Weeks enough to fill the room, reaching back before `start` */
+	fill?: boolean;
 	/** A square's side, px */
 	cell?: number;
 	picked?: string | null;
@@ -69,10 +76,16 @@ export function PracticeMap({
 	const today = dayKey(now);
 	const end = mapEnd(now, exams, planned.keys());
 	const last = dayKey(end);
-	const weeks = mapWeeks(start, end, MAP_WEEKS);
+	const [scroller, { width: room }, scrollEl] = useElementSize<HTMLDivElement>();
+	// With `fill`, as many weeks as the room takes, more of the past filling
+	// it: the squares keep their size
+	const weeks = mapWeeks(
+		start,
+		end,
+		fill ? Math.max(MAP_WEEKS, Math.floor((room + GAP) / (cell + GAP))) : MAP_WEEKS
+	);
 	const first = dayKey(start);
 	const examOn = new Map(exams.map(e => [e.date, e]));
-	const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
 	const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
 	const area = useRef<HTMLDivElement>(null);
 	// The next exam past the right edge, reached from a chip
@@ -175,7 +188,7 @@ export function PracticeMap({
 						<span key={i}>{d}</span>
 					))}
 				</div>
-				<FadeScroll axis="x" ref={setScrollEl} className="min-w-0 flex-1 overscroll-x-contain">
+				<FadeScroll axis="x" ref={scroller} className="min-w-0 flex-1 overscroll-x-contain">
 					<div className="w-max">
 						{shownLanes.length > 0 && (
 							<div

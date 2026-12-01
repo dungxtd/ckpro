@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { certName, dateTime, NONE, pausedTime, shortDay, startLabel } from "@/words";
+import { certName, dateTime, NONE, pausedTime, shortDay, startLabel, timeSpent } from "@/words";
 
 describe("words", () => {
 	it("writes a certification in capitals", () => {
@@ -29,5 +29,15 @@ describe("dateTime", () => {
 	it("words a paused attempt's time as its timer stood", () => {
 		expect(pausedTime({ worked: 600_000, left: 6_600_000 })).toBe("01:50:00 left");
 		expect(pausedTime({ worked: 1_513_000, left: null })).toBe("00:25:13 spent");
+	});
+});
+
+describe("timeSpent", () => {
+	it("says none as hours, a short time in minutes, hours with one decimal under ten", () => {
+		expect(timeSpent(0)).toBe("0 h");
+		expect(timeSpent(45)).toBe("45 min");
+		expect(timeSpent(60)).toBe("1 h");
+		expect(timeSpent(90)).toBe("1.5 h");
+		expect(timeSpent(12 * 60 + 20)).toBe("12 h");
 	});
 });

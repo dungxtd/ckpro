@@ -1,3 +1,4 @@
+import { CheckNote } from "@ckpro/ui/components/check-note";
 import { FadeScroll } from "@ckpro/ui/components/fade-scroll";
 import { ModuleCard } from "@/components/home/modules/module-card";
 import type { Retry } from "@/components/study/data";
@@ -19,11 +20,13 @@ export function RetryList({ retries, several }: { retries: Retry[]; several: boo
 			title="Retry list"
 			link={retries.length ? { to: "/history", label: `All ${retries.length}` } : undefined}
 		>
-			<p className="mb-2 text-caption text-muted-foreground">
-				{retries.length
-					? "Questions whose checks failed the last time"
-					: "Questions whose checks fail come back here"}
-			</p>
+			{retries.length ? (
+				<p className="mb-2 text-caption text-muted-foreground">
+					Questions whose checks failed the last time
+				</p>
+			) : (
+				<CheckNote>Nothing to retry: every question passed its checks the last time</CheckNote>
+			)}
 			{retries.length > 0 && (
 				<FadeScroll axis="x" className="-mx-1 flex min-h-0 flex-1 gap-2.5 px-1">
 					{retries.slice(0, SHELF).map(r => (

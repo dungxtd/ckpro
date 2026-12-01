@@ -93,3 +93,12 @@ export function examDayText(day: string | null, now = new Date()): string {
  * what was spent on a practice (`01:50:00 left`, `00:25:13 spent`) */
 export const pausedTime = ({ worked, left }: { worked: number | null; left?: number | null }) =>
 	left != null ? `${hoursClock(left)} left` : `${hoursClock(worked ?? 0)} spent`;
+
+/** Minutes as a short time: `0 h`, `45 min`, `1.5 h` (one decimal under
+ * ten hours), `12 h` */
+export function timeSpent(minutes: number) {
+	if (!minutes) return "0 h";
+	if (minutes < 60) return `${Math.round(minutes)} min`;
+	const h = minutes / 60;
+	return h < 10 ? `${Number(h.toFixed(1))} h` : `${Math.round(h)} h`;
+}

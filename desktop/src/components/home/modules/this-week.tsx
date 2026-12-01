@@ -2,7 +2,7 @@ import { cn } from "@ckpro/ui/lib/utils";
 import { ModuleCard } from "@/components/home/modules/module-card";
 import { addDays, dayKey, parseDay, weekRange } from "@/days";
 import type { PlanView } from "@/tauri/api";
-import { plural } from "@/words";
+import { plural, timeSpent } from "@/words";
 
 /** A day's bar reaches the top at this many minutes, or the week's most */
 const BAR_FULL = 60;
@@ -40,9 +40,9 @@ export function ThisWeek({
 		>
 			<div className="flex min-h-0 flex-1 items-end justify-between gap-4">
 				<div className="flex flex-col">
-					<span className="font-semibold text-title leading-none">{(total / 60).toFixed(1)}</span>
+					<span className="font-semibold text-title leading-none">{timeSpent(total)}</span>
 					<span className="text-caption text-muted-foreground">
-						hours · {plural(attempts, "attempt")}
+						{total || attempts ? plural(attempts, "attempt") : "No practice yet this week"}
 					</span>
 				</div>
 				<div

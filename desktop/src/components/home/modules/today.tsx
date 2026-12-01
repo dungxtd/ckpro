@@ -3,22 +3,25 @@ import { Card } from "@ckpro/ui/components/card";
 import { ProgressRing } from "@ckpro/ui/components/progress";
 import { RowCover } from "@ckpro/ui/components/row-cover";
 import { Separator } from "@ckpro/ui/components/separator";
+import { cn } from "@ckpro/ui/lib/utils";
 import { Play } from "lucide-react";
 import { ModuleCard, ModuleScroll } from "@/components/home/modules/module-card";
 import type { suggestion } from "@/components/study/data";
 import { PlanPicker } from "@/components/study/plan-picker";
 import { PlanRow } from "@/components/study/plan-row";
+import { parseDay } from "@/days";
 import { useExam, useExamBusy } from "@/stores/exam";
-import type { PlanView } from "@/tauri/api";
+import type { ExamTarget, PlanView } from "@/tauri/api";
 import { shortTitle } from "@/titles";
-import { startLabel } from "@/words";
+import { aimWord, certName, shortDay, startLabel } from "@/words";
 
 /**
  * Today's session: the exams planned for today, done ones ticked with their
  * score; Start next starts the next one, and a plan pressed starts once
  * confirmed (`StartPrompt`). Nothing planned: an exam to practise (by rule),
- * pressed the same way, and a way to plan today. While the plans are read,
- * nothing is said; a failed read says so, with Try again
+ * pressed the same way, a way to plan today, and what comes next
+ * (`upcoming`). While the plans are read, nothing is said; a failed read
+ * says so, with Try again
  */
 export function Today({
 	plans: read,
@@ -26,8 +29,12 @@ export function Today({
 	onRetry,
 	today,
 	suggested,
+	upcoming,
 	several = false,
 }: {
+	/** What comes after today, soonest first (a plan, or an exam day):
+	 * shown when today has nothing */
+	upcoming: { day: string; plan: PlanView | null; target: ExamTarget | null }[];
 	/** Several exams aimed at: each plan says which */
 	several?: boolean;
 	/** None while they are being read */
@@ -117,6 +124,27 @@ export function Today({
 						<div className="text-2xs text-muted-foreground">Suggested: {suggested.reason}</div>
 					</div>
 				</Card>
+			)}
+			{/* Nothing today: what comes next fills the room */}
+			{known && !plans.length && upcoming.length > 0 && (
+				<div className="mt-3 flex min-h-0 flex-col">
+					<p className="pb-1 text-2xs text-muted-foreground">Coming up</p>
+					{upcoming.map(u => (
+						<div
+							key={`${u.day}${u.plan?.id ?? u.target?.certification}`}
+							className="flex items-center gap-3 border-border border-t py-1.5 text-caption first-of-type:border-t-0"
+						>
+							<span className="w-24 shrink-0 text-muted-foreground tabular-nums">
+								{shortDay(parseDay(u.day))}
+							</span>
+							<span className={cn("min-w-0 truncate", u.target && "text-highlight")}>
+								{u.plan
+									? `${shortTitle(u.plan.title)} · ${u.plan.mode === "exam" ? "Exam" : "Practice"}`
+									: u.target && `${certName(u.target.certification)} ${aimWord(u.target)} day`}
+							</span>
+						</div>
+					))}
+				</div>
 			)}
 			{/* The plans below the summary: one line between, none between them */}
 			{plans.length > 0 && <Separator className="mt-3" />}

@@ -7,6 +7,7 @@ import { Badge } from "@ckpro/ui/components/badge";
 import { Button } from "@ckpro/ui/components/button";
 import { Capsule, CapsuleItem } from "@ckpro/ui/components/capsule";
 import { Card, CardDescription, CardHeader, CardTitle } from "@ckpro/ui/components/card";
+import { CheckNote } from "@ckpro/ui/components/check-note";
 import { Chip } from "@ckpro/ui/components/chip";
 import { CodeBlock } from "@ckpro/ui/components/code-block";
 import { ConfirmDialog } from "@ckpro/ui/components/confirm-dialog";
@@ -330,6 +331,13 @@ function Gallery() {
 							</SplitButtonAction>
 						</SplitButton>
 					</Row>
+				</Section>
+
+				<Section
+					title="CheckNote"
+					note="A line saying nothing is left to do: quiet words after a check."
+				>
+					<CheckNote>Nothing to retry: every question passed its checks the last time</CheckNote>
 				</Section>
 
 				<Section title="IconButton" note="Its label is the tooltip (no native title).">

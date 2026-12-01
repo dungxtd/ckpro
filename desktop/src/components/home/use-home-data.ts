@@ -20,6 +20,9 @@ import { usePlans, useShownStudy, useStudy } from "@/stores/study";
 import { examApi } from "@/tauri/api";
 import { certName, domainName, plural } from "@/words";
 
+/** The most of what comes after today that Today lists */
+const UPCOMING = 3;
+
 /**
  * What Home shows, from the attempts and the plans of the exams shown and
  * each one's readiness: read again whenever Rust says the study changed.
@@ -127,6 +130,17 @@ export function useHomeData() {
 		plansFailed: planned.failed,
 		todayPlans: plans ? plans.filter(p => p.day === today) : null,
 		weekPlans: plans ? plans.filter(p => weekKeys.includes(p.day)) : null,
+		/** What comes after today: the next plans and exam days, soonest first */
+		upcoming: [
+			...(plans ?? [])
+				.filter(p => p.day > today && p.done === null)
+				.map(plan => ({ day: plan.day, plan, target: null })),
+			...targets
+				.filter(t => t.date > today)
+				.map(target => ({ day: target.date, plan: null, target })),
+		]
+			.sort((a, b) => a.day.localeCompare(b.day))
+			.slice(0, UPCOMING),
 		planDays: plannedByDay(plans ?? [], today),
 		measured,
 		minutes,

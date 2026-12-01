@@ -88,6 +88,7 @@ export function HomeRoute() {
 					onRetry={again}
 					today={data.today}
 					suggested={data.suggested}
+					upcoming={data.upcoming}
 					several={several}
 				/>
 			),
@@ -147,6 +148,7 @@ export function HomeRoute() {
 						best={data.best}
 						pass={measured[0]?.readiness?.pass_score ?? PASS_DEFAULT}
 						planned={planDays}
+						fill
 						onPick={day => navigate(`/calendar?day=${day}`)}
 					/>
 				</ModuleCard>
@@ -164,7 +166,7 @@ export function HomeRoute() {
 					{ id: "passed", name: "Passed", size: "s" as const, node: <Passed history={history} /> },
 					{
 						id: "in-progress",
-						name: "In progress",
+						name: "Exams to retake",
 						size: "s" as const,
 						node: <InProgress exams={data.unpassed} />,
 					},

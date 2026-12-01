@@ -1,3 +1,4 @@
+import { CheckNote } from "@ckpro/ui/components/check-note";
 import { cn } from "@ckpro/ui/lib/utils";
 import { ChevronRight } from "lucide-react";
 import { ModuleCard } from "@/components/home/modules/module-card";
@@ -30,7 +31,7 @@ export function InProgress({ exams }: { exams: Unpassed[] }) {
 	// Solid cards: the one on top hides those under it, their names too
 	const tints = ["bg-highlight", "bg-assistant", "bg-warning"];
 	return (
-		<ModuleCard className="relative">
+		<ModuleCard className="relative" title={paused ? undefined : "Exams to retake"}>
 			{paused ? (
 				<>
 					<span className="font-semibold text-title leading-none">Paused</span>
@@ -38,13 +39,10 @@ export function InProgress({ exams }: { exams: Unpassed[] }) {
 						{pausedTime(paused)}
 					</span>
 				</>
+			) : exams.length ? (
+				<span className="font-semibold text-title leading-none">{exams.length}</span>
 			) : (
-				<>
-					<span className="font-semibold text-title leading-none">{exams.length}</span>
-					<span className="text-caption text-muted-foreground">
-						{exams.length ? "not passed yet" : "Every exam tried is passed"}
-					</span>
-				</>
+				<CheckNote>None: every exam you tried is passed</CheckNote>
 			)}
 			{action && (
 				<button
