@@ -1,4 +1,3 @@
-import { Button } from "@ckpro/ui/components/button";
 import { Chip } from "@ckpro/ui/components/chip";
 import { ConfirmDialog } from "@ckpro/ui/components/confirm-dialog";
 import { IconButton } from "@ckpro/ui/components/icon-button";
@@ -9,7 +8,7 @@ import { Spinner } from "@ckpro/ui/components/spinner";
 import { Truncated } from "@ckpro/ui/components/truncated";
 import { useFollow } from "@ckpro/ui/hooks/use-follow";
 import { cn } from "@ckpro/ui/lib/utils";
-import { Ellipsis, History, Plus, RotateCw, X } from "lucide-react";
+import { Ellipsis, History, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
@@ -355,17 +354,14 @@ export function AssistantPane({
 									</div>
 									{m.text && <Answer>{m.text}</Answer>}
 									{m.text && !(writing && i === messages.length - 1) && (
-										<AnswerActions text={m.text}>
-											{/* The last answer can be asked again */}
-											{i === messages.length - 1 && lastUser && (
-												<>
-													<Button variant="quiet" size="inline" onClick={() => send(lastUser)}>
-														<RotateCw /> Regenerate
-													</Button>
-													<span className="opacity-60">{modelName}</span>
-												</>
-											)}
-										</AnswerActions>
+										<AnswerActions
+											text={m.text}
+											// The last answer can be asked again
+											onRegenerate={
+												i === messages.length - 1 && lastUser ? () => send(lastUser) : undefined
+											}
+											model={modelName}
+										/>
 									)}
 								</div>
 							)

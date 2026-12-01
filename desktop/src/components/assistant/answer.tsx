@@ -1,7 +1,7 @@
 import { IconButton } from "@ckpro/ui/components/icon-button";
 import { cn } from "@ckpro/ui/lib/utils";
-import { ArrowUpToLine, Copy } from "lucide-react";
-import { memo, type ReactNode } from "react";
+import { ArrowUpToLine, Copy, RotateCw } from "lucide-react";
+import { memo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
@@ -66,41 +66,55 @@ function questionOf(from: Element): HTMLElement | null {
 }
 
 /**
- * Under an answer: copy it to this Mac's clipboard, and go back up to the
- * question it answers (long sessions). They show on hovering the answer,
- * whose element is a `group/answer` marked `data-answer`, or on focus;
- * `children` (Regenerate) always show
+ * Under an answer, always shown: ask it again (`onRegenerate`, the last
+ * answer only, on `model`), go back up to the question it answers (long
+ * sessions), copy it to this Mac's clipboard
  */
-export function AnswerActions({ text, children }: { text: string; children?: ReactNode }) {
+export function AnswerActions({
+	text,
+	onRegenerate,
+	model,
+}: {
+	text: string;
+	onRegenerate?: () => void;
+	/** The model a regenerated answer comes from */
+	model?: string;
+}) {
 	return (
 		<div className="flex items-center gap-1 text-3xs text-muted-foreground">
-			{/* Out of the way until the answer is pointed at (or tabbed to) */}
-			<span className="flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/answer:opacity-100">
+			{onRegenerate && (
 				<IconButton
 					variant="toolbar"
 					size="xs"
-					aria-label="Copy this answer"
-					onClick={() =>
-						navigator.clipboard.writeText(text).then(
-							() => toast.success("Answer copied", { duration: 1500 }),
-							() => toast.error("Could not copy the answer")
-						)
-					}
+					aria-label={model ? `Regenerate with ${model}` : "Regenerate"}
+					onClick={onRegenerate}
 				>
-					<Copy />
+					<RotateCw />
 				</IconButton>
-				<IconButton
-					variant="toolbar"
-					size="xs"
-					aria-label="Go to the question"
-					onClick={e =>
-						questionOf(e.currentTarget)?.scrollIntoView({ behavior: "smooth", block: "start" })
-					}
-				>
-					<ArrowUpToLine />
-				</IconButton>
-			</span>
-			{children}
+			)}
+			<IconButton
+				variant="toolbar"
+				size="xs"
+				aria-label="Go to the question"
+				onClick={e =>
+					questionOf(e.currentTarget)?.scrollIntoView({ behavior: "smooth", block: "start" })
+				}
+			>
+				<ArrowUpToLine />
+			</IconButton>
+			<IconButton
+				variant="toolbar"
+				size="xs"
+				aria-label="Copy this answer"
+				onClick={() =>
+					navigator.clipboard.writeText(text).then(
+						() => toast.success("Answer copied", { duration: 1500 }),
+						() => toast.error("Could not copy the answer")
+					)
+				}
+			>
+				<Copy />
+			</IconButton>
 		</div>
 	);
 }
