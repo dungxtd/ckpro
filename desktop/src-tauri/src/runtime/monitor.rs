@@ -40,8 +40,8 @@ const NETWORK_EVERY: Duration = Duration::from_secs(30);
 /// Docker's disk and the kernel's limits change slowly: read once a minute
 const FACTS_EVERY: Duration = Duration::from_secs(60);
 
-/// `resuming`: the clusters of the attempt the app resumes, which it starts
-/// itself (with its task host and desktop)
+/// `resuming`: the clusters of the attempt kept (paused), which only its
+/// resume starts (with its task host and desktop)
 pub fn start(
     env: Arc<Env>,
     kind: Arc<Kind>,

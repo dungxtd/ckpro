@@ -97,7 +97,7 @@ packs/core/               the question bank (YAML) and its JSON Schemas
 - `exam/` draws an attempt (random draws favour unseen and unsolved
   questions), prepares clusters, task host and desktop, runs the timer,
   grades with the checks and keeps history. A running attempt survives
-  quitting the app. One can be paused: its time stops and its clusters,
+  quitting the app, paused: nothing starts until it is resumed. One can be paused: its time stops and its clusters,
   task host and desktop are stopped, the work on them kept, the app free
   meanwhile (one attempt at a time still: another starts once it is
   resumed and ended, or closed). It also remembers what the candidate saw during the

@@ -158,8 +158,9 @@ pub enum ExamState {
         attempt: Attempt,
         activity: u32,
     },
-    /// Starting its clusters and desktop again: after the app reopened, or
-    /// `from_pause`, the candidate resumed it (its time stood still)
+    /// Starting its clusters and desktop again: the candidate resumed it
+    /// (`from_pause`: its time stood still), or tries a failed resume or
+    /// grade again (its time ran on)
     Resuming {
         attempt: Attempt,
         activity: u32,
@@ -641,5 +642,25 @@ mod tests {
         assert!(matches!(exams.resume(), Err(AppError::Invalid { .. })));
         exams.save_attempt(&ExamState::Idle);
         assert!(kept_clusters(&exams.store).is_empty());
+    }
+
+    /// The app never starts an attempt by itself: quitting pauses the
+    /// running one, and one still running as the app opens (it stopped
+    /// without quitting) is paused then, its time counted until now
+    #[test]
+    fn an_attempt_is_never_resumed_as_the_app_opens() {
+        let exams = exams();
+        with_question(&exams);
+        let started_at = crate::runtime::activity::now_ms() - 600_000.0;
+        let running = ExamState::Running { attempt: attempt(Mode::Exam), started_at, ends_at: Some(started_at + 7_200_000.0) };
+        put(&exams, running.clone());
+        exams.pause_on_exit();
+        assert!(matches!(exams.state(), ExamState::Paused { ref attempt, left: Some(left), .. }
+            if attempt.paused && left <= 6_600_000.0 && left > 6_500_000.0));
+
+        exams.save_attempt(&running);
+        exams.restore();
+        assert!(matches!(exams.state(), ExamState::Paused { worked, .. } if worked >= 600_000.0));
+        assert_eq!(kept_clusters(&exams.store), ["cka"]);
     }
 }

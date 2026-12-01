@@ -399,9 +399,8 @@ pub fn run() {
             };
             // The assistant runs where its settings say
             app.state::<ai::Coach>().apply(&ai::policy::AgentSettings::load_or_guarded(&store));
-            // Docker, the clusters and the guard; the attempt being resumed
-            // starts its own clusters, task host and desktop, a paused one
-            // leaves them stopped
+            // Docker, the clusters and the guard; the kept attempt's clusters,
+            // task host and desktop stay stopped: its resume starts them
             let resuming = lab::exam::kept_clusters(&store);
             let jobs = Arc::new(cluster::jobs::Jobs::new(env.clone()));
             app.manage(jobs.clone());
@@ -486,6 +485,10 @@ pub fn run() {
             if let RunEvent::Exit = event {
                 // ckpro stops the containers itself now: not for the guard to restart
                 app.state::<Arc<runtime::guard::Guard>>().suspend();
+                // A running attempt waits, paused, for the candidate to resume it
+                if let Some(exams) = app.try_state::<Arc<lab::exam::Exams>>() {
+                    exams.pause_on_exit();
+                }
                 let updater = app.state::<Arc<update::Updater>>();
                 // A downloaded update installs as CKPro quits, when nothing is
                 // cut short: in place now, or by `ckpro quit` once the app is gone

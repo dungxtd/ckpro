@@ -70,7 +70,7 @@ function ExamPhase() {
 					note={
 						state.from_pause
 							? "Its clusters and desktop are starting again; its time goes on where it stopped."
-							: "CKPro was closed during this exam. Its clusters and desktop are starting again; the exam timer kept running."
+							: "Its clusters and desktop are starting again; its time kept running."
 					}
 				/>
 			);

@@ -1038,8 +1038,9 @@ export type ExamState_Deserialize = { phase: "idle" } |
 /**  Creating its clusters, desktop and tasks; progress in `activity` */
 { phase: "preparing"; attempt: Attempt_Deserialize; activity: number } | 
 /**
- *  Starting its clusters and desktop again: after the app reopened, or
- *  `from_pause`, the candidate resumed it (its time stood still)
+ *  Starting its clusters and desktop again: the candidate resumed it
+ *  (`from_pause`: its time stood still), or tries a failed resume or
+ *  grade again (its time ran on)
  */
 { phase: "resuming"; attempt: Attempt_Deserialize; activity: number; from_pause?: boolean } | 
 /**  `ends_at` is unset in practice mode (no time limit) */
@@ -1067,8 +1068,9 @@ export type ExamState_Serialize = { phase: "idle" } |
 /**  Creating its clusters, desktop and tasks; progress in `activity` */
 { phase: "preparing"; attempt: Attempt_Serialize; activity: number } | 
 /**
- *  Starting its clusters and desktop again: after the app reopened, or
- *  `from_pause`, the candidate resumed it (its time stood still)
+ *  Starting its clusters and desktop again: the candidate resumed it
+ *  (`from_pause`: its time stood still), or tries a failed resume or
+ *  grade again (its time ran on)
  */
 { phase: "resuming"; attempt: Attempt_Serialize; activity: number; from_pause: boolean } | 
 /**  `ends_at` is unset in practice mode (no time limit) */

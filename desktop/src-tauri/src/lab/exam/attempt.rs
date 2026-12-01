@@ -18,28 +18,50 @@ use tokio_util::sync::CancellationToken;
 
 /// How a kept attempt's time goes on once it is back
 enum Clock {
-    /// It was running when the app quit: its time ran on meanwhile
+    /// It was running (a grade or resume that failed, tried again): its
+    /// time ran on meanwhile
     Ran { started_at: f64, ends_at: Option<f64> },
     /// It was paused: its time stood still
     Stood { worked: f64, left: Option<f64> },
 }
 
+/// A running attempt paused now: the time worked, and what is left of an
+/// exam's (none below nothing)
+fn stood(mut attempt: Attempt, started_at: f64, ends_at: Option<f64>) -> ExamState {
+    let now = now_ms();
+    attempt.paused = true;
+    ExamState::Paused { attempt, worked: now - started_at, left: ends_at.map(|ends_at| (ends_at - now).max(0.0)) }
+}
+
 impl Exams {
-    /// Bring back the attempt kept when the app quit: a running one has its
-    /// clusters, task host and desktop started again (an exam whose time ran
-    /// out meanwhile is graded then); a paused one stays paused.
+    /// Bring back the attempt kept when the app quit, paused: nothing
+    /// starts until the candidate resumes it. Quitting paused it already;
+    /// one still running (the app stopped without quitting) pauses now, its
+    /// time counted until now
     pub fn restore(self: &Arc<Self>) {
         self.bring_back(false);
     }
 
-    /// The kept attempt back; a paused one only when `wake` (the candidate
-    /// resumed it, or tries a failed resume again): its clusters, task host
-    /// and desktop started again and waited for, then its time goes on
+    /// The running attempt paused as the app quits (its clusters, task host
+    /// and desktop are stopped with the others): its time stands until it
+    /// is resumed
+    pub fn pause_on_exit(&self) {
+        if let ExamState::Running { attempt, started_at, ends_at } = self.state() {
+            tracing::info!(attempt = %attempt.id, "pausing the attempt as CKPro quits");
+            self.set(stood(attempt, started_at, ends_at));
+        }
+    }
+
+    /// The kept attempt back; only when `wake` (the candidate resumed it, or
+    /// tries a failed resume or grade again) is it started: its clusters,
+    /// task host and desktop started again and waited for, then its time
+    /// goes on
     fn bring_back(self: &Arc<Self>, wake: bool) {
         let Some(saved) = self.store.attempt::<SavedAttempt>().ok().flatten() else { return };
         *self.session.locked() = saved.questions;
         let (attempt, clock) = match saved.state {
-            ExamState::Running { attempt, started_at, ends_at } => (attempt, Clock::Ran { started_at, ends_at }),
+            ExamState::Running { attempt, started_at, ends_at } if wake => (attempt, Clock::Ran { started_at, ends_at }),
+            ExamState::Running { attempt, started_at, ends_at } => return self.set(stood(attempt, started_at, ends_at)),
             ExamState::Paused { attempt, worked, left } if wake => (attempt, Clock::Stood { worked, left }),
             paused @ ExamState::Paused { .. } => return self.set(paused),
             _ => return,
@@ -98,15 +120,13 @@ impl Exams {
         let Ok(_busy) = self.busy.try_lock() else {
             return Err(AppError::invalid("wait for the exam to finish what it is doing"));
         };
-        let ExamState::Running { mut attempt, started_at, ends_at } = self.state() else {
+        let ExamState::Running { attempt, started_at, ends_at } = self.state() else {
             return Err(AppError::invalid("no exam is running"));
         };
-        let now = now_ms();
-        attempt.paused = true;
         let clusters = attempt.clusters.clone();
         tracing::info!(attempt = %attempt.id, "pausing the attempt");
         // Paused from now: the guard lets go, the time's submit finds nothing running
-        self.set(ExamState::Paused { attempt, worked: now - started_at, left: ends_at.map(|ends_at| (ends_at - now).max(0.0)) });
+        self.set(stood(attempt, started_at, ends_at));
         let named = [self.jumphost.name.clone(), self.desktop.clone()];
         // What still runs only costs memory: the resume starts what stopped
         if let Err(e) = docker::quit(docker::OnQuit::Stop, &clusters, &named).await {

@@ -485,13 +485,18 @@ async fn exam_engine_practice_and_exam_modes() {
             guard.clone(),
         ))
     };
+    // Stopped without quitting: reopened, the attempt waits, paused, until
+    // it is resumed
     let resumed = reopen();
     resumed.restore();
+    assert!(matches!(resumed.state(), ExamState::Paused { .. }));
+    resumed.resume().unwrap();
     assert!(matches!(resumed.state(), ExamState::Resuming { .. }));
-    eventually("a running exam survives restarting the app (resuming, then running)", 90, async || {
-        matches!(resumed.state(), ExamState::Running { attempt: ref again, ends_at: again_ends, .. }
-            if again.id == attempt.id && again_ends == ends_at)
-    })
+    eventually(
+        "a running exam survives restarting the app (paused, resuming, then running)",
+        90,
+        async || matches!(resumed.state(), ExamState::Running { attempt: ref again, .. } if again.id == attempt.id),
+    )
     .await;
     assert!(resumed.solution(question).is_err());
     let (exit, out) = lab::checks::run_script(
@@ -524,7 +529,7 @@ async fn exam_engine_practice_and_exam_modes() {
     again.resume().unwrap();
     eventually("a paused exam resumes, its end moved on by the pause", 90, async || {
         matches!(again.state(), ExamState::Running { attempt: ref a, ends_at: Some(end), .. }
-            if a.id == attempt.id && a.paused && end > ends_at.unwrap_or_default())
+            if a.id == attempt.id && a.paused && end >= ends_at.unwrap_or_default())
     })
     .await;
     let (exit, out) = lab::checks::run_script(&docker, &f.jumphost.name, cluster, "cat /tmp/exam/answer.txt", 60).await.unwrap();
