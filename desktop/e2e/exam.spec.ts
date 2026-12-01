@@ -74,6 +74,7 @@ test("the exam is timed, has no hints, checks or assistant, and End Exam grades 
 
 test("the desk fills the screen from its bar", async ({ page }) => {
 	await launch(page, "/exam", { ...desk, exam_state: running("exam") });
+	await page.getByRole("button", { name: "Desktop and window" }).click();
 	await page.getByRole("button", { name: "Full screen", exact: true }).click();
 	expect(await calls(page, "plugin:window|set_fullscreen")).toEqual([
 		{ label: "main", value: true },
@@ -88,9 +89,10 @@ test("a paused attempt frees the app, and resumes from the sidebar or Home", asy
 		resume_exam: null,
 		end_exam: null,
 	});
-	await page.getByRole("button", { name: "Pause", exact: true }).click();
+	await page.getByRole("button", { name: "More ways to stop" }).click();
+	await page.getByRole("menuitem", { name: "Pause…" }).click();
 	await expect(page.getByRole("alertdialog", { name: "Pause the exam?" })).toBeVisible();
-	await page.getByRole("button", { name: "Pause", exact: true }).last().click();
+	await page.getByRole("button", { name: "Pause", exact: true }).click();
 	expect(await calls(page, "pause_exam")).toHaveLength(1);
 	// Rust says it paused, its time stood at 1h50 left: the app is free
 	const paused = { phase: "paused", attempt: attempt("exam"), worked: 600_000, left: 6_600_000 };
@@ -183,7 +185,8 @@ test("practice checks the work, shows hints and the solution, and Quit leaves un
 	await expect(page.getByText("Namespaces group resources.")).toBeVisible();
 	await expect(page.getByText("kubectl create namespace team-a")).toBeVisible();
 
-	await page.getByRole("button", { name: "Quit" }).click();
+	await page.getByRole("button", { name: "More ways to stop" }).click();
+	await page.getByRole("menuitem", { name: "Quit without grading…" }).click();
 	await expect(page.getByRole("alertdialog", { name: "Quit the practice?" })).toBeVisible();
 	await page.getByRole("alertdialog").getByRole("button", { name: "Quit" }).click();
 	expect(await calls(page, "end_exam")).toHaveLength(1);

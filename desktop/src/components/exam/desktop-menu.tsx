@@ -4,7 +4,7 @@ import { MenuItem, menu } from "@ckpro/ui/components/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@ckpro/ui/components/popover";
 import { Stepper } from "@ckpro/ui/components/stepper";
 import { cn } from "@ckpro/ui/lib/utils";
-import { RotateCcw, Settings } from "lucide-react";
+import { Maximize, Minimize, RotateCcw, Settings } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSettings } from "@/stores/settings";
@@ -49,9 +49,9 @@ export interface DesktopMenuProps {
 }
 
 /**
- * The remote desktop's menu (the ExamUI's cogwheel), everything about the
- * desktop in one place: its size (+/-), fit to the screen or a custom
- * resolution, and reset.
+ * The desk's menu (the ExamUI's cogwheel): the window full screen, then
+ * everything about the remote desktop in one place: its size (+/-), fit to
+ * the screen or a custom resolution, and reset.
  */
 export function DesktopMenu({
 	zoom,
@@ -60,7 +60,13 @@ export function DesktopMenu({
 	onZoom,
 	resolution,
 	onResolution,
-}: DesktopMenuProps) {
+	fullscreen,
+	onFullscreen,
+}: DesktopMenuProps & {
+	/** The window fills the screen */
+	fullscreen: boolean;
+	onFullscreen: (on: boolean) => void;
+}) {
 	const [resetting, setResetting] = useState(false);
 	// Resetting closes whatever the candidate has open on it: asked first
 	const [confirming, setConfirming] = useState(false);
@@ -88,13 +94,20 @@ export function DesktopMenu({
 		<>
 			<Popover>
 				<PopoverTrigger asChild>
-					<IconButton variant="plain" size="bar" aria-label="Desktop settings">
+					<IconButton variant="plain" size="bar" aria-label="Desktop and window">
 						<Settings />
 					</IconButton>
 				</PopoverTrigger>
 				{/* A panel of controls (a stepper among them), not a menu: Tab moves
 			    through it */}
-				<PopoverContent align="end" aria-label="Desktop settings" variant="menu" className="w-60">
+				<PopoverContent align="end" aria-label="Desktop and window" variant="menu" className="w-60">
+					<MenuItem
+						icon={fullscreen ? <Minimize /> : <Maximize />}
+						onClick={() => onFullscreen(!fullscreen)}
+					>
+						{fullscreen ? "Exit full screen" : "Full screen"}
+					</MenuItem>
+					<div className={menu.separator} />
 					<div className={menu.header}>Remote desktop</div>
 					<div className={cn(menu.content, "flex items-center justify-between py-1 text-callout")}>
 						Size

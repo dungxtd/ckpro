@@ -16,6 +16,7 @@ import { Disclosure, DisclosureButton } from "@ckpro/ui/components/disclosure";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuItem,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
@@ -64,6 +65,7 @@ import {
 } from "@ckpro/ui/components/sidebar";
 import { Toaster } from "@ckpro/ui/components/sonner";
 import { Spinner } from "@ckpro/ui/components/spinner";
+import { SplitButton, SplitButtonAction } from "@ckpro/ui/components/split-button";
 import { Splitter, usePanelSize } from "@ckpro/ui/components/splitter";
 import { Stat, StatGroup } from "@ckpro/ui/components/stat";
 import { StatusChip } from "@ckpro/ui/components/status-chip";
@@ -91,6 +93,7 @@ import {
 	CircleAlert,
 	CircleArrowUp,
 	Copy,
+	Flag,
 	History,
 	Info,
 	LayoutList,
@@ -300,6 +303,31 @@ function Gallery() {
 						<Button variant="quiet" size="picker">
 							picker <ChevronDown />
 						</Button>
+					</Row>
+				</Section>
+
+				<Section
+					title="SplitButton"
+					note="An action and a ▾ with the actions that go with it (Finish; Pause, Quit): one surface, a hairline between its halves."
+				>
+					<Row>
+						<SplitButton
+							menuLabel="More ways to stop"
+							menu={<DropdownMenuItem>Pause…</DropdownMenuItem>}
+						>
+							<SplitButtonAction>
+								<Flag /> Finish
+							</SplitButtonAction>
+						</SplitButton>
+						<SplitButton
+							tone="destructive"
+							menuLabel="More ways to stop"
+							menu={<DropdownMenuItem>Pause…</DropdownMenuItem>}
+						>
+							<SplitButtonAction>
+								<X /> End exam
+							</SplitButtonAction>
+						</SplitButton>
 					</Row>
 				</Section>
 
