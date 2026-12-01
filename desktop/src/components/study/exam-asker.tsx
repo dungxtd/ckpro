@@ -10,14 +10,17 @@ import { certName, certRole, examDayText } from "@/words";
  * third month on (21 Nov: 1 Feb), time enough to prepare */
 const startDay = (now: Date) => dayKey(new Date(now.getFullYear(), now.getMonth() + 3, 1));
 
-/** How far away a goal may be put, for an exam not booked yet: each fills
- * the field in, kept only once added */
+/** How far away a goal may be put, for an exam not booked yet: a distance,
+ * not a day (the day it comes to is said under it), kept only once added.
+ * The third is picked to start from */
 const READY_IN = [
 	{ label: "In a month", days: 30 },
 	{ label: "In 2 months", days: 61 },
 	{ label: "In 3 months", days: 91 },
 	{ label: "In 6 months", days: 182 },
 ];
+const READY_FIRST = 91;
+const readyIn = (days: number) => dayKey(addDays(new Date(), days));
 
 /** An exam told: its certification and day, and whether that day is booked
  * (else a goal, the day to be ready by) */
@@ -30,8 +33,9 @@ export interface ExamTold {
 /**
  * An exam to aim at, asked one question at a time: which exam (of `certs`;
  * asked only when there is a choice), whether it is booked, then its day,
- * typed, or, not booked yet, the day to be ready by (a goal, also picked
- * from how far away); both start from the first of the third month on.
+ * typed, or, not booked yet, how far away to be ready (a goal; a day typed
+ * only once "Pick a day" asks for one). A booked day starts from the first
+ * of the third month on.
  * `onTell` once added. `compact` in a
  * popover; the first question's words are `first`
  */
@@ -50,8 +54,10 @@ export function ExamAsker({
 	const [cert, setCert] = useState<string | null>(certs.length === 1 ? (certs[0] as string) : null);
 	const [booked, setBooked] = useState<boolean | null>(null);
 	const [day, setDay] = useState<string | null>(null);
-	// The day put in the field (to start from, or a goal's distance picked)
+	// The day put in the field to start from
 	const [given, setGiven] = useState("");
+	// Not booked: a day typed rather than a distance picked
+	const [picking, setPicking] = useState(false);
 	const give = (to: string) => {
 		setGiven(to);
 		setDay(to);
@@ -89,7 +95,7 @@ export function ExamAsker({
 						selected={booked === true}
 						aria-pressed={booked === true}
 						onClick={() => {
-							if (booked === null) give(startDay(new Date()));
+							if (booked !== true) give(startDay(new Date()));
 							setBooked(true);
 						}}
 					>
@@ -100,7 +106,10 @@ export function ExamAsker({
 						selected={booked === false}
 						aria-pressed={booked === false}
 						onClick={() => {
-							if (booked === null) give(startDay(new Date()));
+							if (booked !== false) {
+								setPicking(false);
+								setDay(readyIn(READY_FIRST));
+							}
 							setBooked(false);
 						}}
 					>
@@ -116,38 +125,55 @@ export function ExamAsker({
 							? day === null
 								? undefined
 								: examDayText(day)
-							: `${day === null ? "" : `${examDayText(day)}. `}A goal, not a booking: set the real day once you book.`
+							: `${day === null ? "" : `Ready by ${examDayText(day)}. `}A goal, not a booking: set the real day once you book.`
 					}
 					compact={compact}
 				>
 					{!booked && (
 						<div className="flex w-full flex-wrap gap-2">
 							{READY_IN.map(r => {
-								const to = dayKey(addDays(new Date(), r.days));
+								const to = readyIn(r.days);
+								const on = !picking && day === to;
 								return (
 									<Chip
 										key={r.days}
 										size={size}
-										selected={day === to}
-										aria-pressed={day === to}
-										onClick={() => give(to)}
+										selected={on}
+										aria-pressed={on}
+										onClick={() => {
+											setPicking(false);
+											setDay(to);
+										}}
 									>
 										{r.label}
 									</Chip>
 								);
 							})}
+							<Chip
+								size={size}
+								selected={picking}
+								aria-pressed={picking}
+								onClick={() => {
+									setPicking(true);
+									give(startDay(new Date()));
+								}}
+							>
+								Pick a day
+							</Chip>
 						</div>
 					)}
-					<DateField
-						key={cert}
-						label={`${certName(cert)} ${booked ? "exam day" : "goal"}`}
-						value={given}
-						invalid={passed}
-						onChange={setDay}
-						onCommit={() => {
-							if (day && !passed) tell(day, booked);
-						}}
-					/>
+					{(booked || picking) && (
+						<DateField
+							key={cert}
+							label={`${certName(cert)} ${booked ? "exam day" : "goal"}`}
+							value={given}
+							invalid={passed}
+							onChange={setDay}
+							onCommit={() => {
+								if (day && !passed) tell(day, booked);
+							}}
+						/>
+					)}
 					<Button
 						size="push"
 						variant="pushDefault"

@@ -19,7 +19,7 @@ test("the first launch greets, sets up, and is not shown again", async ({ page }
 	// One question at a time, nothing filled in: the exam, not booked, a goal
 	await page.getByRole("button", { name: /^CKA Kubernetes Administrator/ }).click();
 	await page.getByRole("button", { name: "Not yet" }).click();
-	await page.getByRole("textbox", { name: "CKA goal" }).press("Enter");
+	await page.getByRole("button", { name: "Add" }).click();
 	expect((await saved(page)).targets.map(t => t.certification)).toEqual(["cka"]);
 	await page.getByRole("button", { name: "Continue" }).click();
 	await expect(page.getByRole("switch", { name: "Use the assistant" })).toBeVisible();
@@ -134,14 +134,14 @@ test("an exam not booked yet is kept as a goal, read as one, its ticket pencille
 	});
 	await page.getByRole("button", { name: /^CKA Kubernetes Administrator/ }).click();
 	await page.getByRole("button", { name: "Not yet" }).click();
-	await page.getByRole("textbox", { name: "CKA goal" }).press("Enter");
+	await page.getByRole("button", { name: "Add" }).click();
 	await expect(page.getByText(/^Goal, ready by /)).toBeVisible();
 	const target = (await saved(page)).targets[0] as { goal?: boolean };
 	expect(target.goal).toBe(true);
 	await expect(page.locator(".ticket.ticket-goal")).toHaveCount(1);
 });
 
-test("not booked yet, the goal starts on the first of the third month on; a distance picked only fills it in", async ({
+test("not booked yet, a distance is picked, three months to start from; a day only once asked for", async ({
 	page,
 }) => {
 	await launch(page, "/", {
@@ -150,18 +150,21 @@ test("not booked yet, the goal starts on the first of the third month on; a dist
 	});
 	await page.getByRole("button", { name: /^CKA Kubernetes Administrator/ }).click();
 	await page.getByRole("button", { name: "Not yet" }).click();
+	// A distance, no day filled in
+	await expect(page.getByRole("button", { name: "In 3 months" })).toHaveAttribute(
+		"aria-pressed",
+		"true"
+	);
+	await expect(page.getByRole("textbox", { name: "CKA goal" })).toHaveCount(0);
+	await page.getByRole("button", { name: "In a month" }).click();
+	expect((await saved(page)).targets ?? []).toHaveLength(0);
+	// A day typed only once asked for: the first of the third month on to start from
+	await page.getByRole("button", { name: "Pick a day" }).click();
 	const first = await page.evaluate(() => {
 		const d = new Date();
 		return new Date(d.getFullYear(), d.getMonth() + 3, 1).toLocaleDateString("en-GB");
 	});
-	const field = page.getByRole("textbox", { name: "CKA goal" });
-	await expect(field).toHaveValue(first);
-	// A distance picked fills the field in, nothing kept until added
-	await page.getByRole("button", { name: "In a month" }).click();
-	await expect(field).not.toHaveValue(first);
-	expect((await saved(page)).targets ?? []).toHaveLength(0);
-	await field.fill("");
-	await field.pressSequentially(first.replaceAll("/", ""));
+	await expect(page.getByRole("textbox", { name: "CKA goal" })).toHaveValue(first);
 	await page.getByRole("button", { name: "Add" }).click();
 	const target = (await saved(page)).targets[0] as unknown as { goal?: boolean; date: string };
 	expect(target.goal).toBe(true);
