@@ -2,6 +2,7 @@ import { Card } from "@ckpro/ui/components/card";
 import { Loading } from "@ckpro/ui/components/loading";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { Countdown } from "@/components/calendar/countdown";
 import { Week } from "@/components/calendar/week";
 import { Screen } from "@/components/shell/screen";
 import {
@@ -25,8 +26,9 @@ import { plural, shortDay } from "@/words";
 /**
  * When the candidate studies and plans to, for the exams shown (all, or the
  * one picked beside the title): the preparation as a map by best score (a
- * lane per exam), then the week of the day picked, a column a day with its
- * attempts and plans (removed, undoably; started). The day is in the URL.
+ * lane per exam) and the days to the exams beside it, then the week of the
+ * day picked, a column a day with its attempts and plans (removed, undoably;
+ * started). The day is in the URL.
  * The plans follow the study's changes (a plan added or removed, an exam
  * deleted with its plans)
  */
@@ -80,7 +82,7 @@ export function CalendarRoute() {
 				)
 			}
 		>
-			<Card variant="tinted" padding="md" className="rounded-2xl">
+			<Card variant="tinted" padding="md" className="flex gap-6 rounded-2xl">
 				<PracticeMap
 					mode="score"
 					start={parseDay(start)}
@@ -93,7 +95,9 @@ export function CalendarRoute() {
 					cell={15}
 					picked={anchor}
 					onPick={go}
+					className="shrink"
 				/>
+				<Countdown targets={targets} className="hidden flex-1 @2xl:block" />
 			</Card>
 			<Week
 				week={weekStart}

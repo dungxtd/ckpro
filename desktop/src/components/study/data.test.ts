@@ -4,6 +4,7 @@ import type { ExamReadiness, ExamSummary, ExamTarget, HistoryEntry, PlanView } f
 import {
 	activityLevel,
 	bestByDay,
+	examFigures,
 	freeDay,
 	level,
 	longestStreak,
@@ -265,5 +266,22 @@ describe("the plans and the preparation", () => {
 		);
 		expect(prepStart([], history, today)).toBe("2026-10-12");
 		expect(prepStart([], [], today)).toBe("2026-09-05");
+	});
+});
+
+describe("examFigures", () => {
+	const t = {
+		certification: "cka",
+		date: "2026-12-15",
+		started: "2026-10-02",
+		rest_days: [],
+		goal: false,
+	};
+	it("counts the preparation's days, those done and those left", () => {
+		expect(examFigures(t, "2026-11-02")).toEqual({ total: 74, left: 43, done: 31 });
+	});
+	it("holds at none done before the start and none left after the day", () => {
+		expect(examFigures(t, "2026-09-01").done).toBe(0);
+		expect(examFigures(t, "2026-12-20")).toEqual({ total: 74, left: 0, done: 74 });
 	});
 });

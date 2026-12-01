@@ -1,4 +1,4 @@
-import { addDays, dayKey, monday, parseDay } from "@/days";
+import { addDays, dayKey, daysBetween, monday, parseDay } from "@/days";
 import type { ExamReadiness, ExamSummary, ExamTarget, HistoryEntry, PlanView } from "@/tauri/api";
 
 /** The pass line when none is known yet (no readiness read): 66%, the
@@ -240,4 +240,12 @@ export function passed(history: HistoryEntry[]) {
 		null
 	);
 	return { passed: counted.filter(h => h.result.passed).length, of: counted.length, best };
+}
+
+/** An exam aimed at, in figures on `today`: its preparation's days in all,
+ * those done, those left */
+export function examFigures(t: ExamTarget, today: string) {
+	const total = Math.max(1, daysBetween(t.started, t.date));
+	const left = Math.max(0, daysBetween(today, t.date));
+	return { total, left, done: Math.min(total, Math.max(0, total - left)) };
 }

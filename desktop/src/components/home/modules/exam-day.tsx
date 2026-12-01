@@ -2,7 +2,8 @@ import { Button } from "@ckpro/ui/components/button";
 import { Progress } from "@ckpro/ui/components/progress";
 import { Link } from "react-router";
 import { ModuleCard } from "@/components/home/modules/module-card";
-import { daysUntil, parseDay } from "@/days";
+import { examFigures } from "@/components/study/data";
+import { dayKey, daysUntil, parseDay } from "@/days";
 import type { ExamTarget } from "@/tauri/api";
 import { certName, readyBy, shortDay } from "@/words";
 
@@ -45,8 +46,7 @@ export function ExamDay({ targets }: { targets: ExamTarget[] }) {
 			</ModuleCard>
 		);
 	const t = targets[0];
-	const total = Math.max(1, daysUntil(t.date, parseDay(t.started)));
-	const done = Math.min(total, Math.max(0, total - daysUntil(t.date, now)));
+	const { total, done } = examFigures(t, dayKey(now));
 	const share = Math.round((done * 100) / total);
 	return (
 		<ModuleCard>

@@ -267,3 +267,8 @@ test("an attempt is deleted from History once confirmed", async ({ page }) => {
 	await page.getByRole("button", { name: "Delete", exact: true }).click();
 	expect(await calls(page, "delete_attempt")).toEqual([{ attemptId: "a12" }]);
 });
+
+test("the days to the exam are counted beside the map", async ({ page }) => {
+	await launch(page, "/calendar");
+	await expect(page.getByText("43 days to CKA exam")).toBeAttached();
+});
