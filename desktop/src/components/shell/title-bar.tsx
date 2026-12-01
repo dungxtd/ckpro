@@ -36,7 +36,7 @@ export function TitleBar({
 	useEffect(() => onEndWidth(endWidth), [endWidth, onEndWidth]);
 	return (
 		<div
-			data-tauri-drag-region
+			data-tauri-drag-region="deep"
 			className="relative flex h-12 shrink-0 items-center justify-end gap-2 px-3"
 		>
 			<CapsuleNav ref={capsuleRef} folded={folded} onUnfold={onUnfold} onSearch={onSearch} />

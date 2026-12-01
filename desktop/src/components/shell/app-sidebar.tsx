@@ -87,7 +87,7 @@ export function AppSidebar({
 					{/* Beside the window's buttons (centred on the same line as the
 					    title bars'); moves the window */}
 					<div
-						data-tauri-drag-region
+						data-tauri-drag-region="deep"
 						className="flex h-8 shrink-0 items-center justify-end gap-1 pr-2 pl-20"
 					>
 						{editing ? (

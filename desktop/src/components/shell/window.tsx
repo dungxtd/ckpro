@@ -11,7 +11,7 @@ import { WindowControls } from "@/components/shell/window-controls";
 export function WindowFrame({ children, className }: { children: ReactNode; className?: string }) {
 	return (
 		<div className={cn("flex h-full flex-col bg-background", className)}>
-			<div data-tauri-drag-region className="flex h-12 shrink-0 justify-end pr-3">
+			<div data-tauri-drag-region="deep" className="flex h-12 shrink-0 justify-end pr-3">
 				{!mac && <WindowControls />}
 			</div>
 			<div className="min-h-0 flex-1">{children}</div>
