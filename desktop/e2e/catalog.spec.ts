@@ -67,3 +67,40 @@ test("the sidebar opens each exam of the catalog", async ({ page }) => {
 		page.getByRole("heading", { name: "CKS Practice Lab - Kubernetes Security Essentials" })
 	).toBeVisible();
 });
+
+test("a paused attempt resumes from its exam, and no other starts meanwhile", async ({ page }) => {
+	const paused = {
+		phase: "paused",
+		attempt: {
+			id: "a1",
+			exam_id: "cka-001",
+			title: "CKA Practice Lab - Core Concepts",
+			certification: "cka",
+			mode: "practice",
+			pass_score: 66,
+			clusters: ["k8s"],
+			questions: [],
+		},
+		worked: 1_238_000,
+		left: null,
+	};
+	await launch(page, exam, { exam_state: paused, resume_exam: null, start_exam: null });
+	// Its own exam: Resume in its mode's place, the other mode held
+	await expect(page.getByText("Paused, 00:20:38 spent")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Start exam" })).toBeDisabled();
+	await expect(page.getByRole("button", { name: "Start practice" })).toHaveCount(0);
+	await page.getByRole("main").getByRole("button", { name: "Resume" }).click();
+	expect(await calls(page, "resume_exam")).toHaveLength(1);
+
+	// Another exam: a note, no buttons; the sidebar's card resumes or closes it
+	await page.getByRole("button", { name: /^Advanced Administration/ }).click();
+	await expect(
+		page.getByText(/practice is paused, 00:20:38 spent: one attempt at a time/)
+	).toBeVisible();
+	await expect(page.getByRole("main").getByRole("button", { name: "Resume" })).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Start practice" })).toBeDisabled();
+	const card = page.getByRole("region", { name: "Paused practice" });
+	await expect(card.getByRole("button", { name: "Resume" })).toBeVisible();
+	await expect(card.getByRole("button", { name: "Close…" })).toBeVisible();
+	expect(await calls(page, "start_exam")).toHaveLength(0);
+});

@@ -274,6 +274,7 @@ function Gallery() {
 								"default",
 								"pushDefault",
 								"push",
+								"warning",
 								"assistant",
 								"outline",
 								"ghost",

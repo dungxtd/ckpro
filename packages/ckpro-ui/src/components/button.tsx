@@ -31,6 +31,10 @@ const buttonVariants = cva(
 					"border border-destructive/60 bg-transparent text-destructive hover:bg-destructive/10",
 				// macOS default button, push-sized: the same accent fill as `default`
 				pushDefault: accentFill,
+				// What waits on the candidate (Resume a paused attempt): the
+				// warning's fill, dark words on it in both themes
+				warning:
+					"bg-warning text-black shadow-(--shadow-control) hover:bg-[color-mix(in_oklab,var(--warning),white_12%)] active:bg-[color-mix(in_oklab,var(--warning),black_10%)]",
 				// macOS push button (System Settings "Change…"): a secondary action, raised
 				// white in light, an edge on a faint fill in dark.
 				push: "bg-[var(--push)] text-foreground shadow-(--shadow-push) hover:bg-[color-mix(in_oklab,var(--push),var(--foreground)_6%)] active:bg-[color-mix(in_oklab,var(--push),var(--foreground)_12%)]",

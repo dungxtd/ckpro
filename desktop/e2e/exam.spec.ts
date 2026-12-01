@@ -98,12 +98,12 @@ test("a paused attempt frees the app, and resumes from the sidebar or Home", asy
 	const paused = { phase: "paused", attempt: attempt("exam"), worked: 600_000, left: 6_600_000 };
 	await emit(page, "exam-changed", paused);
 	await expect(page).toHaveURL(/\/$/);
-	const row = page.getByRole("button", {
-		name: /CKA Practice Lab - Core Concepts.*Paused, 01:50:00 left/,
-	});
-	await row.click();
+	const row = page.getByRole("region", { name: "Paused exam" });
+	await expect(row).toContainText("CKA Practice Lab - Core Concepts");
+	await expect(row).toContainText("01:50:00 left");
+	await row.getByRole("button", { name: "Resume" }).click();
 	expect(await calls(page, "resume_exam")).toHaveLength(1);
-	await page.getByRole("button", { name: "Resume", exact: true }).click();
+	await page.getByRole("main").getByRole("button", { name: "Resume", exact: true }).click();
 	expect(await calls(page, "resume_exam")).toHaveLength(2);
 
 	// Closed from the row's menu, once confirmed

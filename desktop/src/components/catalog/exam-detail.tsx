@@ -1,3 +1,4 @@
+import { Alert } from "@ckpro/ui/components/alert";
 import { Badge } from "@ckpro/ui/components/badge";
 import { Button } from "@ckpro/ui/components/button";
 import { Card } from "@ckpro/ui/components/card";
@@ -5,13 +6,13 @@ import { Progress } from "@ckpro/ui/components/progress";
 import { SectionTitle } from "@ckpro/ui/components/section-title";
 import { Stat, StatGroup } from "@ckpro/ui/components/stat";
 import { cn } from "@ckpro/ui/lib/utils";
-import { BookOpenCheck, ListChecks, Server, Target, Timer } from "lucide-react";
+import { BookOpenCheck, ListChecks, Play, Server, Target, Timer } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { ScreenTitle } from "@/components/shell/screen";
-import { useExam, useExamBusy } from "@/stores/exam";
+import { useExam, useExamBusy, usePaused } from "@/stores/exam";
 import { useAssistantEnabled } from "@/stores/settings";
 import type { ExamSummary } from "@/tauri/api";
-import { certName, memory, noun } from "@/words";
+import { certName, memory, noun, pausedTime } from "@/words";
 import { memoryFit } from "./exams";
 
 /**
@@ -24,7 +25,20 @@ export function ExamDetail({ exam, dockerMb }: { exam: ExamSummary; dockerMb: nu
 	const busy = useExamBusy();
 	const assistant = useAssistantEnabled();
 	const f = memoryFit(exam, dockerMb);
-	const ready = f === "fits" || f === "slower";
+	const paused = usePaused();
+	const resume = useExam(s => s.resume);
+	// One attempt at a time: none starts while one is paused. This exam's
+	// own resumes in its mode's place
+	const ready = (f === "fits" || f === "slower") && !paused;
+	const held = paused?.attempt.exam_id === exam.id ? paused : null;
+	const resumeHere = held && (
+		<span className="flex items-center gap-3">
+			<Button variant="warning" disabled={busy} onClick={resume}>
+				<Play /> Resume
+			</Button>
+			<span className="text-caption text-warning tabular-nums">Paused, {pausedTime(held)}</span>
+		</span>
+	);
 
 	return (
 		<div className="flex flex-col gap-7">
@@ -73,36 +87,80 @@ export function ExamDetail({ exam, dockerMb }: { exam: ExamSummary; dockerMb: nu
 
 			<section>
 				<SectionTitle className="mb-3">Start</SectionTitle>
+				{paused && !held && <PausedNote />}
 				<div className="grid grid-cols-2 gap-3">
 					<Mode
 						icon={<Timer />}
 						title="Exam"
 						text="Timed and graded when you submit, as on the day. No hints, solutions or assistant."
+						paused={held?.attempt.mode === "exam"}
 					>
-						<Button
-							variant="pushDefault"
-							disabled={!ready || busy}
-							onClick={() => start(exam.id, "exam")}
-						>
-							Start exam
-						</Button>
+						{held?.attempt.mode === "exam" ? (
+							resumeHere
+						) : (
+							<Held held={!!held}>
+								<Button
+									variant="pushDefault"
+									disabled={!ready || busy}
+									onClick={() => start(exam.id, "exam")}
+								>
+									Start exam
+								</Button>
+							</Held>
+						)}
 					</Mode>
 					<Mode
 						icon={<BookOpenCheck />}
 						title="Practice"
 						text={`Check each answer as you go, read hints and solutions,${assistant ? " ask the assistant," : ""} and leave without grading.`}
+						paused={held?.attempt.mode === "practice"}
 					>
-						<Button
-							variant="outline"
-							disabled={!ready || busy}
-							onClick={() => start(exam.id, "practice")}
-						>
-							Start practice
-						</Button>
+						{held?.attempt.mode === "practice" ? (
+							resumeHere
+						) : (
+							<Held held={!!held}>
+								<Button
+									variant="outline"
+									disabled={!ready || busy}
+									onClick={() => start(exam.id, "practice")}
+								>
+									Start practice
+								</Button>
+							</Held>
+						)}
 					</Mode>
 				</div>
 			</section>
 		</div>
+	);
+}
+
+/** A way to start, while this exam's other mode is paused: why it is off */
+function Held({ held, children }: { held: boolean; children: ReactNode }) {
+	if (!held) return children;
+	return (
+		<span className="flex items-center gap-3">
+			{children}
+			<span className="text-caption text-muted-foreground">One attempt at a time</span>
+		</span>
+	);
+}
+
+/**
+ * Above the ways to start, while another exam's attempt is paused: a note
+ * of it, and why none starts (the sidebar's card resumes or closes it)
+ */
+function PausedNote() {
+	const paused = usePaused();
+	if (!paused) return null;
+	const what = paused.attempt.mode === "exam" ? "exam" : "practice";
+	return (
+		<Alert variant="warning" size="sm" className="mb-3">
+			<p className="min-w-0 truncate">
+				<strong className="font-medium">{paused.attempt.title}</strong> {what} is paused,{" "}
+				{pausedTime(paused)}: one attempt at a time.
+			</p>
+		</Alert>
 	);
 }
 
@@ -146,15 +204,24 @@ function Mode({
 	icon,
 	title,
 	text,
+	paused = false,
 	children,
 }: {
 	icon: ReactNode;
 	title: string;
 	text: string;
+	/** Its attempt of this exam is paused: edged in the warning's tint */
+	paused?: boolean;
 	children: ReactNode;
 }) {
 	return (
-		<Card padding="lg" className="flex flex-col gap-2 [&>svg]:size-5 [&>svg]:text-muted-foreground">
+		<Card
+			padding="lg"
+			className={cn(
+				"flex flex-col gap-2 [&>svg]:size-5 [&>svg]:text-muted-foreground",
+				paused && "border-warning/55"
+			)}
+		>
 			{icon}
 			<h3 className="font-semibold text-lead">{title}</h3>
 			<p className="flex-1 text-callout text-muted-foreground">{text}</p>

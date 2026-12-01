@@ -194,6 +194,16 @@ export const useExam = create<ExamStore>()(
 
 			start: async (id, mode, replace = false) => {
 				if (get().pending) return;
+				// One attempt at a time: the paused one first (the Exams screen
+				// says so before its buttons; Home, the Calendar, Start over here)
+				const held = get().state;
+				if (held?.phase === "paused") {
+					toast(`${held.attempt.title} is paused`, {
+						description: "Resume it, or close it from the sidebar, before starting another.",
+						action: { label: "Resume", onClick: () => get().resume() },
+					});
+					return;
+				}
 				set(s => {
 					s.error = null;
 					s.pendingReplace = null;
