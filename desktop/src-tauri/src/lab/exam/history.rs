@@ -42,6 +42,16 @@ impl Exams {
         })
     }
 
+    /// A finished attempt deleted from History, with its assistant
+    /// conversations: the figures and readiness go on without it. Not the
+    /// attempt under way (its result is still shown)
+    pub fn remove_history(&self, attempt_id: &str) -> crate::error::AppResult<()> {
+        if self.state().attempt().is_some_and(|a| a.id == attempt_id) {
+            return Err(crate::error::AppError::invalid("close the result first"));
+        }
+        self.store.remove_history(attempt_id)
+    }
+
     /// One finished attempt, by its id
     pub fn history_entry(&self, attempt_id: &str) -> crate::error::AppResult<Option<HistoryEntry>> {
         self.store.history_entry(attempt_id)

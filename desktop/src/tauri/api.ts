@@ -340,6 +340,7 @@ export const examApi = {
 	check: (questionId: string) => unwrap(commands.checkQuestion(questionId)),
 	solution: (questionId: string) => unwrap(commands.questionSolution(questionId)),
 	history: () => commands.examHistory(),
+	deleteAttempt: (attemptId: string) => unwrap(commands.deleteAttempt(attemptId)),
 	/** Plans from `from` to `to` (YYYY-MM-DD), attempts placed on the candidate's own days */
 	plans: (from: string, to: string) => unwrap(commands.plansBetween(from, to)),
 	planAdd: (day: string, examId: string, mode: Mode) => unwrap(commands.planAdd(day, examId, mode)),

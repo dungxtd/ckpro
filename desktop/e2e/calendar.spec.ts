@@ -250,3 +250,20 @@ test("an exam day typed, then Cancel, adds no exam", async ({ page }) => {
 	await expect(editor).toHaveCount(0);
 	expect(await calls(page, "save_settings")).toHaveLength(0);
 });
+
+test("an attempt is deleted from History once confirmed", async ({ page }) => {
+	await launch(page, "/history", { delete_attempt: null });
+	await page
+		.getByRole("button", { name: /^Delete the attempt of / })
+		.first()
+		.click();
+	await expect(page.getByRole("alertdialog", { name: "Delete this attempt?" })).toBeVisible();
+	await page.getByRole("button", { name: "Cancel" }).click();
+	expect(await calls(page, "delete_attempt")).toHaveLength(0);
+	await page
+		.getByRole("button", { name: /^Delete the attempt of / })
+		.first()
+		.click();
+	await page.getByRole("button", { name: "Delete", exact: true }).click();
+	expect(await calls(page, "delete_attempt")).toEqual([{ attemptId: "a12" }]);
+});

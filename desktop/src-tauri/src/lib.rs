@@ -204,6 +204,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::check_question,
             commands::question_solution,
             commands::exam_history,
+            commands::delete_attempt,
             commands::update_state,
             commands::update_check,
             commands::update_restart,

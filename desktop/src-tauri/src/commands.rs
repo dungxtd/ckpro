@@ -610,6 +610,18 @@ pub async fn exam_history(app: AppHandle) -> Vec<HistoryEntry> {
     off_main_or_default(app, |app| Ok(app.state::<Arc<Exams>>().history())).await
 }
 
+/// Delete a finished attempt from History: the figures move
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_attempt(app: AppHandle, attempt_id: String) -> AppResult<()> {
+    off_main(app, move |app| {
+        app.state::<Arc<Exams>>().remove_history(&attempt_id)?;
+        crate::study_changed(app, false);
+        Ok(())
+    })
+    .await
+}
+
 /// Send the core's errors to PostHog as the interface's person and session,
 /// or stop (Settings > About).
 #[tauri::command]

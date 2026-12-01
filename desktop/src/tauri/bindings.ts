@@ -196,6 +196,8 @@ export const commands = {
 	/**  Practice mode, or after the result. */
 	questionSolution: (questionId: string) => typedError<Solution, AppError>(__TAURI_INVOKE("question_solution", { questionId })),
 	examHistory: () => __TAURI_INVOKE<HistoryEntry_Serialize[]>("exam_history"),
+	/**  Delete a finished attempt from History: the figures move */
+	deleteAttempt: (attemptId: string) => typedError<null, AppError>(__TAURI_INVOKE("delete_attempt", { attemptId })),
 	/**
 	 *  Where updates are, as the interface opens: an update just installed is
 	 *  said this once (`updated_from`); what changes comes as `UpdateChanged`

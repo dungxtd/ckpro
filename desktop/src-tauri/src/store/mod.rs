@@ -241,6 +241,17 @@ impl Store {
         Ok(())
     }
 
+    /// A finished attempt deleted, with what was kept of it: its assistant
+    /// conversations, and what it was assisted on (one transaction)
+    pub fn remove_history(&self, attempt_id: &str) -> AppResult<()> {
+        let mut conn = self.conn();
+        let tx = conn.transaction().map_err(db)?;
+        for table in ["history", "progress", "coach_message", "coach_session", "coach_current", "assisted"] {
+            tx.execute(&format!("DELETE FROM {table} WHERE attempt_id = ?1"), params![attempt_id]).map_err(db)?;
+        }
+        tx.commit().map_err(db)
+    }
+
     /// The attempts whose ids start with `prefix` go (the demo's, `ckpro demo --remove`)
     pub fn remove_history_with_prefix(&self, prefix: &str) -> AppResult<usize> {
         self.conn().execute("DELETE FROM history WHERE attempt_id LIKE ?1 || '%'", params![prefix]).map_err(db)
@@ -349,6 +360,13 @@ mod tests {
         assert_eq!(store.history::<String>().unwrap(), ["second", "first"]);
         assert_eq!(store.history_entry::<String>("a1").unwrap().as_deref(), Some("first"));
         assert_eq!(store.history_entry::<String>("gone").unwrap(), None);
+        // Deleted, its conversations and what it was assisted on go with it
+        store.new_coach_session("a1", "q1").unwrap();
+        store.mark_assisted("a1", "q1").unwrap();
+        store.remove_history("a1").unwrap();
+        assert_eq!(store.history::<String>().unwrap(), ["second"]);
+        assert!(store.coached_attempts().unwrap().is_empty());
+        assert!(store.assisted("a1").unwrap().is_empty());
 
         assert_eq!(store.settings().unwrap(), Settings::default());
         let settings = Settings {
