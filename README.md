@@ -17,11 +17,18 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/home-dark.png" />
-  <img alt="CKPro's Home: the exam day, readiness, the practice map" src="resources/home-light.png" />
+  <img alt="CKPro's Home: today's plans, the exam days, readiness, the practice map and the questions to retry" src="resources/home-light.png" />
 </picture>
 </p>
 
 Each attempt gets its own kind clusters, a task host to `ssh` into and a remote XFCE desktop with a terminal, Firefox (limited to the allowed documentation) and VSCodium. Tasks are graded by running their checks against the cluster.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resources/exam-dark.png" />
+  <img alt="An exam in CKPro: the task beside the remote desktop, with Firefox on the Kubernetes docs and a terminal" src="resources/exam-light.png" />
+</picture>
+</p>
 
 ## What's in it
 
