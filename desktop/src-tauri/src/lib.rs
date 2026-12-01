@@ -291,8 +291,17 @@ pub fn run() {
     builder.export(typescript(), concat!(env!("CARGO_MANIFEST_DIR"), "/../src/tauri/bindings.ts")).expect("exporting typescript bindings");
 
     tauri::Builder::default()
-        // The window opens where and as large as it was left
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // The window opens where and as large as it was left, maximized if it
+        // was; never full screen by itself (the candidate puts it there)
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .build(),
+        )
         // Links open in the system browser (`open_in_browser`)
         .plugin(tauri_plugin_opener::init())
         // Updates, driven from Rust (update/): no permission for the interface
