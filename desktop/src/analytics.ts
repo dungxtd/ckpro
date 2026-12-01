@@ -9,7 +9,7 @@ type PostHog = typeof import("posthog-js/dist/module.full.no-external")["default
  * assistant and its answers, emails and session names are masked (`ph-mask`),
  * fields are masked, and the remote desktop (a canvas) is not recorded.
  * Off when the build has no key (`VITE_POSTHOG_KEY`) or the candidate turned
- * it off in Settings > About. Loaded only when on, so the app starts light.
+ * it off in Settings. Loaded only when on, so the app starts light.
  */
 const KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
 const HOST =

@@ -623,7 +623,7 @@ pub async fn delete_attempt(app: AppHandle, attempt_id: String) -> AppResult<()>
 }
 
 /// Send the core's errors to PostHog as the interface's person and session,
-/// or stop (Settings > About).
+/// or stop (Settings).
 #[tauri::command]
 #[specta::specta]
 pub fn telemetry_configure(on: bool, key: String, host: String, distinct_id: String, session_id: Option<String>) {

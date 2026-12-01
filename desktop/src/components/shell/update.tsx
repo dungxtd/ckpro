@@ -51,7 +51,7 @@ export function UpdateCorner() {
 			onRestart={actions.restart}
 			onDownload={() => actions.download(info.status)}
 			onCheck={actions.check}
-			onOpen={() => navigate("/settings/updates")}
+			onOpen={() => navigate("/settings")}
 			onDismiss={actions.dismiss}
 		/>
 	);
@@ -66,7 +66,7 @@ export function UpdateBanner() {
 		<UpdateRequiredNotice
 			status={status}
 			onRestart={actions.restart}
-			onOpen={() => navigate("/settings/updates")}
+			onOpen={() => navigate("/settings")}
 		/>
 	);
 }
@@ -77,9 +77,9 @@ export function UpdateBanner() {
  * there is nothing to do (up to date, an automatic check). When an update is
  * first ready it slides out by itself, as a toast would, and folds back. A
  * press does the one thing that fits: restart on it, download it, check
- * again; otherwise Settings > About, which tells it in full. The × beside
+ * again; otherwise Settings, which tells it in full. The × beside
  * its words puts it away until there is something new (`dismissed`, as Rust
- * keeps it: it still installs when CKPro quits, and About still has it); a
+ * keeps it: it still installs when CKPro quits, and Settings still has it); a
  * required update has none. `hidden` while an exam-mode attempt runs and on
  * the exam desk: the candidate is left to the exam
  */
@@ -102,7 +102,7 @@ export function UpdateChip({
 	/** The release page, in the browser (an update installed by hand) */
 	onDownload: () => void;
 	onCheck: () => void;
-	/** Settings > About */
+	/** Settings, its updates */
 	onOpen: () => void;
 	/** Not now: the × */
 	onDismiss: () => void;

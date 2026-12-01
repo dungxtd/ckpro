@@ -230,7 +230,7 @@ function App() {
 	useEffect(() => {
 		if (assistantOn) useCoach.getState().warm();
 	}, [assistantOn]);
-	// Usage analytics, as Settings > About say (on unless turned off)
+	// Usage analytics, as Settings says (on unless turned off)
 	const analyticsOn = useSettings(s => (s.loaded ? s.settings.analytics : null));
 	useEffect(() => {
 		if (analyticsOn === null) return;

@@ -53,7 +53,7 @@ export function Row({
 	const body = (
 		<div className="flex min-h-12 min-w-0 flex-1 items-center gap-4 border-border border-t py-2 pr-4 group-first/row:border-t-0">
 			<div className="min-w-0 flex-1">
-				<div className="text-lead leading-snug">{label}</div>
+				<div className="text-sm leading-snug">{label}</div>
 				{detail && <div className="text-caption text-muted-foreground">{detail}</div>}
 			</div>
 			{value !== undefined && (

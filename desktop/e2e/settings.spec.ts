@@ -19,7 +19,7 @@ test("turning the assistant off is kept", async ({ page }) => {
 });
 
 test("analytics can be turned off", async ({ page }) => {
-	await launch(page, "/settings/about", { settings: withSettings({ analytics: true }) });
+	await launch(page, "/settings", { settings: withSettings({ analytics: true }) });
 	const analytics = page.getByRole("switch", { name: "Share usage analytics" });
 	await expect(analytics).toBeChecked();
 	await analytics.click();
@@ -36,16 +36,13 @@ test("analytics can be turned off", async ({ page }) => {
 });
 
 test("the version and data folder are shown", async ({ page }) => {
-	await launch(page, "/settings/about");
+	await launch(page, "/settings");
 	await expect(page.getByText("Version 0.1.0").first()).toBeVisible();
 	await expect(page.getByText("Data folder")).toBeVisible();
 });
 
-test("Settings lists its parts; Appearance's theme picked is kept and marked", async ({ page }) => {
+test("Settings has the theme on its page; the one picked is kept and marked", async ({ page }) => {
 	await launch(page, "/settings", { settings: withSettings({ theme: "dark" }) });
-	await page.getByRole("button", { name: /Appearance.*Dark/ }).click();
-	await expect(page).toHaveURL(/#\/settings\/appearance$/);
-	await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
 	// The small window is what is pressed (its radio button is under it)
 	await page.getByRole("radiogroup", { name: "Theme" }).getByText("Light", { exact: true }).click();
 	await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
@@ -61,10 +58,11 @@ test("Settings lists its parts; Appearance's theme picked is kept and marked", a
 	await page.getByRole("radio", { name: "Light" }).focus();
 	await page.keyboard.press("ArrowRight");
 	await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
-	// Back up to the list, which says the theme now
+	// The parts with a page of their own open it, and come back
+	await page.getByRole("button", { name: /Assistant/ }).click();
+	await expect(page).toHaveURL(/#\/settings\/assistant$/);
 	await page.getByRole("button", { name: "Back" }).click();
 	await expect(page).toHaveURL(/#\/settings$/);
-	await expect(page.getByRole("button", { name: /Appearance.*Dark/ })).toBeVisible();
 });
 
 test("an address that is no page goes back to Settings", async ({ page }) => {

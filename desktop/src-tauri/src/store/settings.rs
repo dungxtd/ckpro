@@ -30,7 +30,7 @@ pub struct Settings {
     pub assistant_effort: Option<String>,
     /// The assistant at all: off, the app has no AI anywhere
     pub assistant_enabled: bool,
-    /// Anonymous usage analytics (on unless turned off in Settings > About)
+    /// Anonymous usage analytics (on unless turned off in Settings)
     pub analytics: bool,
     /// The sidebar folded into the floating capsule (⌃⌘S)
     pub sidebar_folded: bool,

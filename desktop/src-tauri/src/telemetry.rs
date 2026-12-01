@@ -1,7 +1,7 @@
 //! The core's errors to PostHog, beside the interface's own analytics: what
 //! is logged as a warning or an error, failed activities and panics, as
 //! `$exception` events of the same person and session. The interface says
-//! where to send them and whether to (`configure`, from Settings > About);
+//! where to send them and whether to (`configure`, from Settings);
 //! until then, and when turned off, nothing leaves. A panic that ends the
 //! app is kept in the data directory and sent at the next start.
 

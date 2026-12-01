@@ -1066,7 +1066,7 @@ function Gallery() {
 					</Section>
 					<Section
 						title="Update states"
-						note="Every state: the chip in the title bar's corner, its words out (none while there is nothing to do), and Settings > About's group."
+						note="Every state: the chip in the title bar's corner, its words out (none while there is nothing to do), and Settings' updates group."
 					>
 						<UpdateStates />
 					</Section>

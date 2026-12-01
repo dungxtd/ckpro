@@ -106,7 +106,7 @@ export const commands = {
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	/**
 	 *  Send the core's errors to PostHog as the interface's person and session,
-	 *  or stop (Settings > About).
+	 *  or stop (Settings).
 	 */
 	telemetryConfigure: (on: boolean, key: string, host: string, distinctId: string, sessionId: string | null) => __TAURI_INVOKE<void>("telemetry_configure", { on, key, host, distinctId, sessionId }),
 	/**  How far the assistant's agent may go on its own. */
@@ -1642,7 +1642,7 @@ export type Settings_Deserialize = {
 	assistant_effort?: string | null,
 	/**  The assistant at all: off, the app has no AI anywhere */
 	assistant_enabled?: boolean,
-	/**  Anonymous usage analytics (on unless turned off in Settings > About) */
+	/**  Anonymous usage analytics (on unless turned off in Settings) */
 	analytics?: boolean,
 	/**  The sidebar folded into the floating capsule (⌃⌘S) */
 	sidebar_folded?: boolean,
@@ -1693,7 +1693,7 @@ export type Settings_Serialize = {
 	assistant_effort: string | null,
 	/**  The assistant at all: off, the app has no AI anywhere */
 	assistant_enabled: boolean,
-	/**  Anonymous usage analytics (on unless turned off in Settings > About) */
+	/**  Anonymous usage analytics (on unless turned off in Settings) */
 	analytics: boolean,
 	/**  The sidebar folded into the floating capsule (⌃⌘S) */
 	sidebar_folded: boolean,

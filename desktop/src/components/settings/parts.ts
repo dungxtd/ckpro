@@ -1,27 +1,14 @@
-import { CircleArrowUp, Monitor, Palette } from "lucide-react";
-import type { ComponentType } from "react";
-import { AssistantIcon } from "@/components/assistant/assistant-icon";
-
-/** One of Settings' parts, at /settings/<part>; no icon: the app's own
- * (About: its row draws it) */
+/** One of Settings' parts, at /settings/<part>: a short list, read as
+ * words alone */
 interface Part {
 	part: string;
 	label: string;
-	icon: ComponentType | null;
 }
 
-/** Settings' parts as its list groups them: how the app looks and works,
- * the assistant, the app itself */
+/** Settings' parts with a page of their own (the rest is on Settings'
+ * page itself) */
 export const SETTINGS_GROUPS = [
-	[
-		{ part: "appearance", label: "Appearance", icon: Palette },
-		{ part: "desk", label: "Exam desk", icon: Monitor },
-	],
-	[{ part: "assistant", label: "Assistant", icon: AssistantIcon }],
-	[
-		{ part: "updates", label: "Updates", icon: CircleArrowUp },
-		{ part: "about", label: "About", icon: null },
-	],
+	[{ part: "assistant", label: "Assistant" }],
 ] as const satisfies readonly (readonly Part[])[];
 
 /** Every part, in the list's order */

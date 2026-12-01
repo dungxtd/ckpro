@@ -1,7 +1,7 @@
 import { Button } from "@ckpro/ui/components/button";
 import { Loading } from "@ckpro/ui/components/loading";
 import { Switch } from "@ckpro/ui/components/switch";
-import { ChartNoAxesColumn, Copy, FolderOpen } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Group, Row } from "@/components/settings/layout";
@@ -24,11 +24,7 @@ export function AboutSettings() {
 	return (
 		<>
 			<Group>
-				<Row
-					icon={<FolderOpen />}
-					label="Data folder"
-					detail="Database, kubeconfigs, your questions"
-				>
+				<Row label="Data folder" detail="Database, kubeconfigs, your questions">
 					<Button
 						size="push"
 						variant="push"
@@ -45,7 +41,6 @@ export function AboutSettings() {
 					</Button>
 				</Row>
 				<Row
-					icon={<ChartNoAxesColumn />}
 					label="Share usage analytics"
 					detail="Anonymous: which screens and features are used, errors, replays of the interface. Never your answers, messages to the assistant, or the remote desktop"
 				>

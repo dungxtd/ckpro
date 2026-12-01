@@ -16,7 +16,7 @@ import { Markdown } from "@/components/text/markdown";
 import { ago, size, type UpdateInfo, updateActions, useUpdate } from "@/stores/update";
 
 /**
- * Settings > Updates: where CKPro is (up to date, downloading,
+ * Settings' updates: where CKPro is (up to date, downloading,
  * ready, to install by hand), what the new version brings, and the one
  * action that fits. The rest happens without asking: checks every few
  * hours, the download, the install when CKPro quits
@@ -35,11 +35,14 @@ export function UpdateGroup({
 }) {
 	const s = info.status;
 	return (
-		<Group description="CKPro checks for updates every few hours and downloads them by itself. It never restarts during an attempt.">
+		<Group
+			title="Updates"
+			description="Checked every few hours and downloaded by itself; never installed during an attempt."
+		>
 			{s.state === "idle" && (
 				<Row
 					icon={<CircleCheck />}
-					label="CKPro is up to date"
+					label="Up to date"
 					detail={`Version ${info.current}, ${s.checked_at ? `checked ${ago(s.checked_at)}` : "not checked yet"}`}
 				>
 					<Button size="push" variant="push" onClick={onCheck}>
@@ -48,12 +51,12 @@ export function UpdateGroup({
 				</Row>
 			)}
 			{s.state === "checking" && (
-				<Row icon={<RefreshCw />} label="Checking for updates" detail={`Version ${info.current}`}>
+				<Row icon={<RefreshCw />} label="Checking…" detail={`Version ${info.current}`}>
 					<Spinner size="inline" />
 				</Row>
 			)}
 			{s.state === "failed" && (
-				<Row icon={<CircleAlert />} label="Could not check for updates" detail={s.message}>
+				<Row icon={<CircleAlert />} label="Could not check" detail={s.message}>
 					<Button size="push" variant="push" onClick={onCheck}>
 						Try again
 					</Button>
@@ -132,7 +135,7 @@ export function UpdateGroup({
 	);
 }
 
-/** Settings > Updates, as Rust has them */
+/** Settings' updates, as Rust has them */
 export function UpdateSettings() {
 	const info = useUpdate(s => s.info);
 	if (!info) return null;

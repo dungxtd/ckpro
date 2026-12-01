@@ -6,7 +6,6 @@ import {
 	SelectValue,
 } from "@ckpro/ui/components/select";
 import { Stepper } from "@ckpro/ui/components/stepper";
-import { Monitor, Type, ZoomIn } from "lucide-react";
 import { RESOLUTIONS, useDesktopSettings } from "@/components/exam/desktop-menu";
 import { TextSize } from "@/components/exam/question-panel";
 import { Group, Row } from "@/components/settings/layout";
@@ -15,11 +14,11 @@ export function DeskSettings() {
 	const desktop = useDesktopSettings();
 	const resolution = desktop.resolution ? desktop.resolution.join("x") : "fit";
 	return (
-		<Group description="Also changed from the desk itself, as on the exam.">
-			<Row icon={<Type />} label="Question text size">
+		<Group title="Exam desk" description="Also changed from the desk itself, as on the exam.">
+			<Row label="Question text size">
 				<TextSize />
 			</Row>
-			<Row icon={<ZoomIn />} label="Desktop size">
+			<Row label="Desktop size">
 				<Stepper
 					label="Desktop size"
 					value={`${Math.round(desktop.zoom * 100)}%`}
@@ -29,7 +28,7 @@ export function DeskSettings() {
 					incrementDisabled={!desktop.canZoomIn}
 				/>
 			</Row>
-			<Row icon={<Monitor />} label="Desktop resolution">
+			<Row label="Desktop resolution">
 				<Select
 					value={resolution}
 					onValueChange={value =>
