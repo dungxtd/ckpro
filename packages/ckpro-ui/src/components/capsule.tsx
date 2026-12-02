@@ -20,7 +20,7 @@ export function Capsule({ className, ...props }: React.ComponentProps<"nav">) {
 /** A destination's tint in the capsule, a name or an icon (icon-button's
  * `capsule`): the screen shown (`aria-current`) and an open menu tinted */
 export const capsuleTint =
-	"text-foreground/75 hover:bg-sidebar-selected hover:text-foreground aria-[current]:bg-sidebar-selected aria-[current]:text-foreground data-[state=open]:bg-sidebar-selected";
+	"text-foreground/75 hover:bg-fill-quiet hover:text-foreground aria-[current]:bg-capsule-current aria-[current]:text-foreground data-[state=open]:bg-capsule-current";
 
 /** One destination in the capsule; `current`: the one shown now */
 export function CapsuleItem({

@@ -5,13 +5,13 @@ import type * as React from "react";
 /**
  * The window's sidebar: an inset panel over the window's own translucent
  * material, as in macOS apps with a source list. Its top row sits beside the
- * window's buttons and drags the window.
+ * window's buttons and drags the window. As wide as `--sidebar-w`.
  */
 export function Sidebar({ className, ...props }: React.ComponentProps<"aside">) {
 	return (
 		<aside
 			className={cn(
-				"m-2 mr-0 flex w-[248px] shrink-0 select-none flex-col overflow-hidden rounded-xl bg-sidebar-panel shadow-[inset_0_0_0_0.5px_var(--capsule-edge)]",
+				"m-2 mr-0 flex w-(--sidebar-w,248px) shrink-0 select-none flex-col overflow-hidden rounded-xl bg-sidebar-panel shadow-[inset_0_0_0_0.5px_var(--capsule-edge)]",
 				className
 			)}
 			{...props}

@@ -12,6 +12,8 @@ export const badgeVariants = cva(
 			variant: {
 				subtle: "bg-accent text-accent-foreground",
 				accent: "bg-highlight/15 text-highlight",
+				// What the candidate made with the assistant (an exam of their own)
+				assistant: "bg-assistant/15 text-assistant",
 				success: "bg-success/15 text-success",
 				destructive: "bg-destructive/15 text-destructive",
 				warning: "bg-warning/15 text-warning",

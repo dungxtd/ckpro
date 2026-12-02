@@ -8,6 +8,7 @@ import { Button } from "@ckpro/ui/components/button";
 import { Capsule, CapsuleItem } from "@ckpro/ui/components/capsule";
 import { Card, CardDescription, CardHeader, CardTitle } from "@ckpro/ui/components/card";
 import { CheckNote } from "@ckpro/ui/components/check-note";
+import { Checkbox } from "@ckpro/ui/components/checkbox";
 import { Chip } from "@ckpro/ui/components/chip";
 import { CodeBlock } from "@ckpro/ui/components/code-block";
 import { ConfirmDialog } from "@ckpro/ui/components/confirm-dialog";
@@ -46,6 +47,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@ckpro/ui/components/select";
+import { SelectionBar } from "@ckpro/ui/components/selection-bar";
 import { Separator } from "@ckpro/ui/components/separator";
 import {
 	Sheet,
@@ -340,6 +342,36 @@ function Gallery() {
 					<CheckNote>Nothing to retry: every question passed its checks the last time</CheckNote>
 				</Section>
 
+				<Section
+					title="Checkbox"
+					note="A real checkbox drawn as macOS does; a label around it (a list's row) presses it. Indeterminate: some of a group are ticked."
+				>
+					<Row>
+						<Checkbox aria-label="Off" />
+						<Checkbox aria-label="On" defaultChecked />
+						<Checkbox aria-label="Some" indeterminate />
+						<label className="flex items-center gap-2 text-sm">
+							<Checkbox /> A row pressed as a whole
+						</label>
+					</Row>
+				</Section>
+
+				<Section
+					title="SelectionBar"
+					note="What is picked in a list, floating at the bottom of its page while something is."
+				>
+					<div className="relative h-24">
+						<SelectionBar open label="Picked" title="3 questions" facts="2 domains · ~25 min">
+							<Button size="push" variant="quiet">
+								Clear
+							</Button>
+							<Button size="push" variant="pushDefault">
+								Practise these
+							</Button>
+						</SelectionBar>
+					</div>
+				</Section>
+
 				<Section title="IconButton" note="Its label is the tooltip (no native title).">
 					<Row>
 						<IconButton variant="plain" size="sm" aria-label="Settings">
@@ -518,6 +550,7 @@ function Gallery() {
 							[
 								"subtle",
 								"accent",
+								"assistant",
 								"success",
 								"warning",
 								"destructive",
@@ -678,6 +711,14 @@ function Gallery() {
 						<Progress label="highlight" value={35} />
 						<Progress label="success" value={80} tone="success" />
 						<Progress label="warning" value={50} tone="warning" />
+						<Progress
+							label="segments"
+							value={60}
+							segments={[
+								{ value: 40, tone: "success" },
+								{ value: 20, tone: "warning" },
+							]}
+						/>
 						<Progress label="destructive" value={20} tone="destructive" />
 						<Progress label="with a pass line" value={58} tone="warning" marker={66} />
 						<Progress label="md, where the bar is the point" value={60} size="md" />

@@ -16,6 +16,8 @@ function dragBorder(
 	done: (size: number) => void,
 	cancel: () => void
 ) {
+	// The border moves, not a selection over the text beside it
+	event.preventDefault();
 	event.currentTarget.setPointerCapture(event.pointerId);
 	let last: number | null = null;
 	const onMove = (e: PointerEvent) => {
@@ -42,7 +44,8 @@ function dragBorder(
 }
 
 /** The border between two columns: dragged, or moved with the arrow keys
- * once focused. Its props come from `usePanelSize` */
+ * once focused. Its props come from `usePanelSize`. `quiet`: no line drawn
+ * until pointed at (beside a floating panel, whose own edge shows it) */
 export function Splitter({
 	label,
 	value,
@@ -50,7 +53,9 @@ export function Splitter({
 	max,
 	onPointerDown,
 	onStep,
+	quiet = false,
 }: {
+	quiet?: boolean;
 	label: string;
 	value: number;
 	min: number;
@@ -75,7 +80,7 @@ export function Splitter({
 					onStep(e.key === "ArrowLeft" ? -1 : 1);
 				}
 			}}
-			className={cn(SPLITTER, "outline-none focus-visible:bg-highlight")}
+			className={cn(SPLITTER, quiet && "bg-transparent", "outline-none focus-visible:bg-highlight")}
 		/>
 	);
 }

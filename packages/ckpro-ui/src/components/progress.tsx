@@ -30,8 +30,10 @@ const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
 /** How far something is, 0–100, as a thin bar; `marker` draws a line across
  * it at a mark to reach (a pass line); `color` fills it with a colour of its
- * own instead of a tone (a score's, from a scale of tokens). `className`
- * places the bar (`flex-1` in a row); `size` sets its thickness */
+ * own instead of a tone (a score's, from a scale of tokens). With
+ * `segments`, the parts of a whole side by side, each its share in its tone
+ * (passed, then failed; the track shows what is left), `value` their sum.
+ * `className` places the bar (`flex-1` in a row); `size` sets its thickness */
 export function Progress({
 	value,
 	label,
@@ -39,12 +41,15 @@ export function Progress({
 	size,
 	marker,
 	color,
+	segments,
 	className,
 }: {
 	value: number;
 	label: string;
 	marker?: number;
 	color?: string;
+	/** Parts of the whole, in percent, each in its tone */
+	segments?: { value: number; tone: NonNullable<VariantProps<typeof fill>["tone"]> }[];
 	className?: string;
 } & VariantProps<typeof fill> &
 	VariantProps<typeof track>) {
@@ -57,12 +62,23 @@ export function Progress({
 				aria-valuenow={Math.round(percent)}
 				aria-valuemin={0}
 				aria-valuemax={100}
-				className={track({ size })}
+				className={cn(track({ size }), segments && "flex gap-px")}
 			>
-				<span
-					className={fill({ tone })}
-					style={{ transform: `translateX(${percent - 100}%)`, backgroundColor: color }}
-				/>
+				{segments ? (
+					segments.map((s, i) => (
+						<span
+							// biome-ignore lint/suspicious/noArrayIndexKey: the parts, in their order
+							key={i}
+							className={cn(fill({ tone: s.tone }), "w-auto shrink-0 rounded-none")}
+							style={{ width: `${clamp(s.value)}%` }}
+						/>
+					))
+				) : (
+					<span
+						className={fill({ tone })}
+						style={{ transform: `translateX(${percent - 100}%)`, backgroundColor: color }}
+					/>
+				)}
 			</span>
 			{marker !== undefined && (
 				<span
@@ -96,7 +112,10 @@ export function ProgressRing({
 			aria-valuemin={0}
 			aria-valuemax={100}
 			className={cn("grid size-20 shrink-0 place-items-center rounded-full", className)}
-			style={{ background: `conic-gradient(var(--success) 0 ${percent}%, var(--muted) 0)` }}
+			style={{
+				// The track as quiet fills are: `muted` is the card itself in the dark
+				background: `conic-gradient(var(--success) 0 ${percent}%, var(--color-fill-quiet) 0)`,
+			}}
 		>
 			<span className="grid size-[calc(100%-1rem)] place-items-center rounded-full bg-card font-semibold text-lg tabular-nums">
 				{children}
