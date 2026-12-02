@@ -16,6 +16,8 @@ const exam = (id: string, certification: string, title = id): ExamSummary => ({
 	nodes: 2,
 	clusters: ["k8s"],
 	custom: false,
+	question_list: [],
+	drawn: 0,
 });
 
 describe("exams", () => {

@@ -102,7 +102,10 @@ packs/core/               the question bank (YAML) and its JSON Schemas
   meanwhile (one attempt at a time still: another starts once it is
   resumed and ended, or closed). It also remembers what the candidate saw during the
   attempt ("Check my work" results, solutions opened), which is what the
-  coach may be told.
+  coach may be told. Some of an exam's questions can be practised alone
+  (`start_set`): an exam's questions are written to share its clusters, so a
+  set is always of one exam's, always in practice mode, kept apart from the
+  exam's own attempts.
 - `exam/plan.rs` is the study plan, worked out from the history without AI:
   plans (an exam on a day, as an exam or as practice) and readiness for the
   target exam. A score is predicted only once enough of the exam is measured

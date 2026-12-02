@@ -103,43 +103,17 @@ pub enum Theme {
     Dark,
 }
 
-/// How the sidebar lists the screens and the exams: in the order the
-/// candidate dragged them (what was never dragged after, as it comes), and
-/// what is folded or hidden
+/// How the sidebar lists the screens and the pinned exams: in the order the
+/// candidate dragged them (what was never dragged after, as it comes)
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, specta::Type)]
 #[serde(default)]
 pub struct SidebarLayout {
-    /// Certifications, in order
-    pub groups: Vec<String>,
-    /// Exam ids, in order
-    pub exams: Vec<String>,
-    /// Certifications whose exams are folded away
-    pub collapsed: Vec<String>,
-    /// Certifications not in the sidebar at all
-    pub hidden: Vec<String>,
     /// The screens (their paths), in order
     pub screens: Vec<String>,
     /// Screens not in the sidebar (Exams always is)
     pub hidden_screens: Vec<String>,
-    /// Exams pinned to the top of the sidebar, in order
+    /// Exams pinned to the sidebar, in order
     pub pinned: Vec<String>,
-    /// How each certification sorts its exams (by default: as dragged)
-    pub sort: std::collections::BTreeMap<String, ExamSort>,
-}
-
-/// How a certification's exams are sorted in the sidebar
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
-#[serde(rename_all = "lowercase")]
-pub enum ExamSort {
-    /// As dragged; the rest as they come
-    #[default]
-    Manual,
-    /// Practised most recently first; never practised after
-    Recent,
-    /// By name
-    Name,
-    /// Lowest last score first; never practised before them
-    Score,
 }
 
 impl Default for Settings {
@@ -228,12 +202,11 @@ fn save_setting_in<T: Serialize>(conn: &Connection, key: &str, value: &T) -> App
     Ok(())
 }
 
-/// Exams gone: the sidebar no longer lists or pins them (in the deletion's transaction)
+/// Exams gone: the sidebar no longer pins them (in the deletion's transaction)
 pub(super) fn forget_in_sidebar(conn: &Connection, exam_ids: &[String]) -> AppResult<()> {
     let mut settings: Settings = setting_in(conn, SETTINGS, Settings::default)?;
     let before = settings.sidebar.clone();
     settings.sidebar.pinned.retain(|id| !exam_ids.contains(id));
-    settings.sidebar.exams.retain(|id| !exam_ids.contains(id));
     if settings.sidebar != before {
         save_setting_in(conn, SETTINGS, &settings)?;
     }

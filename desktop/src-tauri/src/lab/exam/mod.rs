@@ -63,6 +63,10 @@ pub struct ExamSummary {
     pub clusters: Vec<String>,
     /// The candidate's own (generated questions): it may be deleted
     pub custom: bool,
+    /// Its fixed questions, in order (those it can run)
+    pub question_list: Vec<draw::ExamQuestion>,
+    /// Questions drawn from the bank as it starts, besides the fixed ones
+    pub drawn: u32,
 }
 
 /// What the candidate sees of a question.

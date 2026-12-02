@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { certName, dateTime, NONE, pausedTime, shortDay, startLabel, timeSpent } from "@/words";
+import {
+	certName,
+	dateTime,
+	domainTitle,
+	NONE,
+	pausedTime,
+	shortDay,
+	startLabel,
+	timeSpent,
+} from "@/words";
 
 describe("words", () => {
 	it("writes a certification in capitals", () => {
@@ -39,5 +48,14 @@ describe("timeSpent", () => {
 		expect(timeSpent(60)).toBe("1 h");
 		expect(timeSpent(90)).toBe("1.5 h");
 		expect(timeSpent(12 * 60 + 20)).toBe("12 h");
+	});
+});
+
+describe("domainTitle", () => {
+	it("is the pack's name, else the id in words", () => {
+		expect(domainTitle({ domain: "services-networking", title: "Services & Networking" })).toBe(
+			"Services & Networking"
+		);
+		expect(domainTitle({ domain: "services-networking" })).toBe("Services networking");
 	});
 });

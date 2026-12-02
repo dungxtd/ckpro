@@ -36,11 +36,27 @@ pub struct Certification {
     pub duration: Duration,
     /// Curriculum domains and their weight in percent
     pub domains: BTreeMap<String, u32>,
+    /// What the curriculum calls each domain ("Services & Networking"); one
+    /// left out is named from its id
+    #[serde(default)]
+    pub domain_titles: BTreeMap<String, String>,
     /// Documentation the exam desktop's browser may open (URL prefixes, the
     /// certification's "Resources Allowed"); a question's `references` are
     /// added during its exam. Search on these sites is allowed.
     #[serde(default)]
     pub resources: Vec<String>,
+}
+
+impl Certification {
+    /// A domain's name as the curriculum writes it, else its id in words
+    /// (`services-networking`: "Services networking")
+    pub fn domain_title(&self, domain: &str) -> String {
+        self.domain_titles.get(domain).cloned().unwrap_or_else(|| {
+            let words = domain.replace('-', " ");
+            let mut chars = words.chars();
+            chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
+        })
+    }
 }
 
 /// One task. `{{var}}` placeholders in text and scripts are filled from `vars`.

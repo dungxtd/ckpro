@@ -23,9 +23,10 @@ import { cn } from "@ckpro/ui/lib/utils";
 import { Check, Ellipsis, Pencil, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { AssistantIcon } from "@/components/assistant/assistant-icon";
+import { useDomainTitles } from "@/components/study/hooks";
 import { useProving, useStudio } from "@/stores/studio";
 import type { ExamDraft } from "@/tauri/api";
-import { certName, domainName, plural } from "@/words";
+import { certName, plural } from "@/words";
 
 /** A domain's colour, by its rank in the exam's weights (tokens: index.css) */
 const DOMAIN = ["bg-domain-1", "bg-domain-2", "bg-domain-3", "bg-domain-4", "bg-domain-5"];
@@ -242,6 +243,7 @@ function Coverage({
 	side: "top" | "bottom";
 	className?: string;
 }) {
+	const domainOf = useDomainTitles(draft.certification ?? null);
 	const counts = draft.domains.map(d => ({
 		...d,
 		count: draft.items.filter(i => i.domain === d.domain).length,
@@ -272,7 +274,7 @@ function Coverage({
 					{counts.map((d, i) => (
 						<span key={d.domain} className="flex items-center gap-2">
 							<span className={cn("size-2 rounded-xs", DOMAIN[i % DOMAIN.length])} />
-							<span className="flex-1 capitalize">{domainName(d.domain)}</span>
+							<span className="flex-1">{domainOf(d.domain)}</span>
 							<span className="tabular-nums">
 								{d.count} · {Math.round((d.count * 100) / total)}% (exam {d.weight}%)
 							</span>

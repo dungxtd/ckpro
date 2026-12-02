@@ -4,7 +4,7 @@ import { Progress } from "@ckpro/ui/components/progress";
 import { ModuleCard, ModuleScroll } from "@/components/home/modules/module-card";
 import type { Measured } from "@/components/home/modules/readiness";
 import { PASS_DEFAULT, scoreTone } from "@/components/study/data";
-import { certName, domainName } from "@/words";
+import { certName, domainTitle } from "@/words";
 
 /** Every domain against the pass line, weakest first: one exam's, or each
  * exam's in turn; a long list scrolls */
@@ -73,7 +73,7 @@ export function Domains({
 								return (
 									<div key={d.domain} className="flex flex-col gap-1 text-caption">
 										<div className="flex justify-between gap-2">
-											<span className="truncate capitalize">{domainName(d.domain)}</span>
+											<span className="truncate">{domainTitle(d)}</span>
 											<span className="text-muted-foreground tabular-nums">
 												{Math.round(percent)}%
 											</span>
@@ -82,7 +82,7 @@ export function Domains({
 											value={percent}
 											marker={pass}
 											tone={scoreTone(percent, pass)}
-											label={`${domainName(d.domain)} score`}
+											label={`${domainTitle(d)} score`}
 										/>
 									</div>
 								);

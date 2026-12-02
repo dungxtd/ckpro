@@ -83,7 +83,7 @@ export type {
 	ContextUsage,
 	DomainStat,
 	EnvState,
-	ExamSort,
+	ExamQuestion,
 	ExamSummary,
 	HistoryEntry,
 	Issue,
@@ -323,6 +323,9 @@ export const browserApi = {
 
 export const examApi = {
 	list: () => commands.listExams(),
+	/** Practise the questions picked of one exam as one attempt */
+	startSet: (examId: string, ids: string[], replace: boolean) =>
+		unwrap(commands.startSet(examId, ids, replace)),
 	state: () => commands.examState() as Promise<ExamState>,
 	/** Calls `onChange` with every new exam state; returns the unsubscribe. */
 	subscribe: async (onChange: (state: ExamState) => void) =>

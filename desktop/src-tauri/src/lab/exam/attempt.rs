@@ -2,12 +2,13 @@
 //! desktop, resuming it after the app reopened, closing it and removing
 //! what it made. Grading is `grade`'s.
 
-use super::draw::topology;
+use super::draw::{SET_ID, practice_set, topology};
 use super::{Attempt, ExamState, Exams, Mode, QuestionView, SavedAttempt};
 use crate::cluster::lifecycle;
 use crate::error::{AppError, AppResult};
 use crate::lab::checks;
-use crate::lab::model::Question;
+use crate::lab::load::LoadedPack;
+use crate::lab::model::{Exam, Question};
 use crate::runtime::activity::now_ms;
 use crate::runtime::jumphost;
 use crate::runtime::{desktop, docker};
@@ -209,9 +210,37 @@ impl Exams {
         Ok(())
     }
 
-    /// Start an attempt. Clusters with the names the exam needs must not exist
-    /// unless `replace` (they are deleted).
+    /// Start an attempt of an exam of the bank. Clusters with the names the
+    /// exam needs must not exist unless `replace` (they are deleted).
     pub async fn start(self: &Arc<Self>, exam_id: &str, mode: Mode, replace: bool) -> AppResult<()> {
+        self.begin(
+            exam_id,
+            |pack| {
+                let exam = pack.exams.get(exam_id).ok_or_else(|| AppError::not_found(format!("no exam '{exam_id}'")))?;
+                Ok(exam.value.clone())
+            },
+            mode,
+            replace,
+        )
+        .await
+    }
+
+    /// Practise questions picked by the candidate (`question_ids`, of the
+    /// exam `exam_id`) as one attempt: their clusters made once for all of
+    /// them, in practice mode always
+    pub async fn start_set(self: &Arc<Self>, exam_id: &str, question_ids: &[String], replace: bool) -> AppResult<()> {
+        self.begin(SET_ID, |pack| practice_set(pack, exam_id, question_ids), Mode::Practice, replace).await
+    }
+
+    /// An attempt of the exam `resolve` gives (asked for once nothing else
+    /// stands in the way), kept under `exam_id`
+    async fn begin(
+        self: &Arc<Self>,
+        exam_id: &str,
+        resolve: impl FnOnce(&LoadedPack) -> AppResult<Exam>,
+        mode: Mode,
+        replace: bool,
+    ) -> AppResult<()> {
         // Until it is Preparing: a second start (a double click) is refused
         let Ok(_busy) = self.busy.try_lock() else {
             return Err(AppError::busy("an exam is already in progress"));
@@ -236,8 +265,7 @@ impl Exams {
         }
         // Whatever a guard noted before belongs to an earlier attempt
         self.guard.take_outside();
-        let exam = pack.exams.get(exam_id).ok_or_else(|| AppError::not_found(format!("no exam '{exam_id}'")))?;
-        let exam = exam.value.clone();
+        let exam = resolve(&pack)?;
         let cert = pack.pack.certifications.get(&exam.certification).cloned().ok_or_else(|| AppError::invalid("unknown certification"))?;
 
         let questions = self.draw(&exam);

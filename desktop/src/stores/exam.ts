@@ -36,8 +36,9 @@ interface ExamStore extends AttemptUi {
 	/** Mirror of the Rust ExamState; null until the first snapshot arrives */
 	state: ExamState | null;
 	catalog: ExamSummary[];
-	/** Exam waiting for confirmation to replace existing clusters */
-	pendingReplace: { id: string; mode: Mode; message: string } | null;
+	/** A start waiting for confirmation to replace existing clusters: `again`
+	 * starts it, replacing them */
+	pendingReplace: { message: string; again: () => Promise<void> } | null;
 	/** Exam picked in a list (a plan, a retry), waiting for confirmation to start */
 	pendingStart: { id: string; mode: Mode; title: string } | null;
 	error: string | null;
@@ -51,6 +52,8 @@ interface ExamStore extends AttemptUi {
 	connect: () => Promise<() => void>;
 	loadCatalog: () => Promise<void>;
 	start: (id: string, mode: Mode, replace?: boolean) => Promise<void>;
+	/** Practise the questions picked of one exam as one attempt */
+	startSet: (examId: string, ids: string[], replace?: boolean) => Promise<void>;
 	cancelReplace: () => void;
 	/** Ask before starting an exam picked in a list (`StartPrompt` asks) */
 	askStart: (id: string, mode: Mode, title: string) => void;
@@ -117,82 +120,18 @@ const attemptId = (state: ExamState) => ("attempt" in state ? (state.attempt?.id
 
 export const useExam = create<ExamStore>()(
 	devtools(
-		immer((set, get) => ({
-			...freshAttempt(null),
-			state: null,
-			catalog: [],
-			pendingReplace: null,
-			pendingStart: null,
-			error: null,
-			pending: null,
-			connectError: null,
-
-			connect: async () => {
-				const apply = (state: ExamState) => {
-					followed(get().state, state);
-					set(s => {
-						// An end asked for is done once the phase moves on
-						if (s.pending === "ending" && s.state?.phase !== state.phase) s.pending = null;
-						s.state = state;
-						const id = attemptId(state);
-						if (id && id !== s.attemptId) {
-							Object.assign(s, freshAttempt(id));
-							// Back where the candidate was (the app reopened mid-attempt)
-							progressApi
-								.load(id)
-								.then(saved =>
-									set(t => {
-										if (t.attemptId !== id || t.touched) return;
-										t.current = saved.current;
-										t.flagged = saved.flagged;
-										t.hintsShown = saved.hints_shown as Record<string, number>;
-									})
-								)
-								// The attempt goes on from its first question
-								.catch(e => console.error("loading exam progress", e));
-						}
-					});
-				};
-				set(s => {
-					s.connectError = null;
-				});
-				const stops: (() => void)[] = [];
-				const stop = () => {
-					for (const fn of stops) fn();
-				};
-				try {
-					stops.push(await examApi.subscribe(apply));
-					// What the guard put back or noted, as it happens
-					stops.push(
-						await examApi.onGuardNotice(message => toast.warning(message, { duration: 8000 }))
-					);
-					apply(await examApi.state());
-				} catch (e) {
-					// Without the state the app cannot open: it says so and offers a retry
-					stop();
-					set(s => {
-						s.connectError = errorText(e);
-					});
-					return () => {};
-				}
-				return stop;
-			},
-
-			loadCatalog: async () => {
-				try {
-					const catalog = await examApi.list();
-					set(s => {
-						s.catalog = catalog;
-						s.error = null;
-					});
-				} catch (e) {
-					set(s => {
-						s.error = errorText(e);
-					});
-				}
-			},
-
-			start: async (id, mode, replace = false) => {
+		immer((set, get) => {
+			/**
+			 * One attempt started (`begin`), wherever it was asked from: refused
+			 * while one is paused (Resume offered), asked again with `again` when
+			 * its clusters' names are taken, an error said where it was started
+			 * from
+			 */
+			const launch = async (
+				begin: () => Promise<unknown>,
+				again: () => Promise<void>,
+				started: () => void
+			) => {
 				if (get().pending) return;
 				// One attempt at a time: the paused one first (the Exams screen
 				// says so before its buttons; Home, the Calendar, Start over here)
@@ -211,13 +150,13 @@ export const useExam = create<ExamStore>()(
 					s.pending = "starting";
 				});
 				try {
-					await examApi.start(id, mode, replace);
-					track("exam_started", { exam_id: id, mode });
+					await begin();
+					started();
 				} catch (e) {
-					// The exam needs cluster names that are in use: ask first
+					// The attempt needs cluster names that are in use: ask first
 					if (e instanceof ApiError && e.code === "clusters_exist") {
 						set(s => {
-							s.pendingReplace = { id, mode, message: e.message };
+							s.pendingReplace = { message: e.message, again };
 						});
 					} else if (e instanceof ApiError && e.code === "images_unavailable") {
 						// The images could not be downloaded: build them here,
@@ -236,171 +175,260 @@ export const useExam = create<ExamStore>()(
 						s.pending = null;
 					});
 				}
-			},
+			};
+			return {
+				...freshAttempt(null),
+				state: null,
+				catalog: [],
+				pendingReplace: null,
+				pendingStart: null,
+				error: null,
+				pending: null,
+				connectError: null,
 
-			cancelReplace: () =>
-				set(s => {
-					s.pendingReplace = null;
-				}),
-
-			askStart: (id, mode, title) =>
-				set(s => {
-					s.pendingStart = { id, mode, title };
-				}),
-
-			cancelStart: () =>
-				set(s => {
-					s.pendingStart = null;
-				}),
-
-			submit: async () => {
-				try {
-					await examApi.submit();
-				} catch (e) {
-					// Shown where it was asked for: the desk, the result or the failure
-					toast.error(errorText(e));
-				}
-			},
-
-			retry: async () => {
-				if (get().pending) return;
-				set(s => {
-					s.pending = "retrying";
-				});
-				try {
-					await examApi.retry();
-				} catch (e) {
-					// Shown where it was asked for: the desk, the result or the failure
-					toast.error(errorText(e));
-				} finally {
+				connect: async () => {
+					const apply = (state: ExamState) => {
+						followed(get().state, state);
+						set(s => {
+							// An end asked for is done once the phase moves on
+							if (s.pending === "ending" && s.state?.phase !== state.phase) s.pending = null;
+							s.state = state;
+							const id = attemptId(state);
+							if (id && id !== s.attemptId) {
+								Object.assign(s, freshAttempt(id));
+								// Back where the candidate was (the app reopened mid-attempt)
+								progressApi
+									.load(id)
+									.then(saved =>
+										set(t => {
+											if (t.attemptId !== id || t.touched) return;
+											t.current = saved.current;
+											t.flagged = saved.flagged;
+											t.hintsShown = saved.hints_shown as Record<string, number>;
+										})
+									)
+									// The attempt goes on from its first question
+									.catch(e => console.error("loading exam progress", e));
+							}
+						});
+					};
 					set(s => {
-						s.pending = null;
+						s.connectError = null;
 					});
-				}
-			},
+					const stops: (() => void)[] = [];
+					const stop = () => {
+						for (const fn of stops) fn();
+					};
+					try {
+						stops.push(await examApi.subscribe(apply));
+						// What the guard put back or noted, as it happens
+						stops.push(
+							await examApi.onGuardNotice(message => toast.warning(message, { duration: 8000 }))
+						);
+						apply(await examApi.state());
+					} catch (e) {
+						// Without the state the app cannot open: it says so and offers a retry
+						stop();
+						set(s => {
+							s.connectError = errorText(e);
+						});
+						return () => {};
+					}
+					return stop;
+				},
 
-			pause: async () => {
-				if (get().pending) return false;
-				set(s => {
-					s.pending = "pausing";
-				});
-				try {
-					await examApi.pause();
-					return true;
-				} catch (e) {
-					toast.error(errorText(e));
-					return false;
-				} finally {
+				loadCatalog: async () => {
+					try {
+						const catalog = await examApi.list();
+						set(s => {
+							s.catalog = catalog;
+							s.error = null;
+						});
+					} catch (e) {
+						set(s => {
+							s.error = errorText(e);
+						});
+					}
+				},
+
+				start: (id, mode, replace = false) =>
+					launch(
+						() => examApi.start(id, mode, replace),
+						() => get().start(id, mode, true),
+						() => track("exam_started", { exam_id: id, mode })
+					),
+
+				startSet: (examId, ids, replace = false) =>
+					launch(
+						() => examApi.startSet(examId, ids, replace),
+						() => get().startSet(examId, ids, true),
+						() => track("exam_started", { exam_id: examId, mode: "practice", set: ids.length })
+					),
+
+				cancelReplace: () =>
 					set(s => {
-						s.pending = null;
-					});
-				}
-			},
+						s.pendingReplace = null;
+					}),
 
-			resume: async () => {
-				if (get().pending) return;
-				set(s => {
-					s.pending = "resuming";
-				});
-				try {
-					await examApi.resume();
-				} catch (e) {
-					toast.error(errorText(e));
-				} finally {
+				askStart: (id, mode, title) =>
 					set(s => {
-						s.pending = null;
-					});
-				}
-			},
+						s.pendingStart = { id, mode, title };
+					}),
 
-			end: async () => {
-				if (get().pending) return false;
-				set(s => {
-					s.pending = "ending";
-				});
-				const was = get().state?.phase;
-				try {
-					await examApi.end();
-					// Cancelling a preparation only asks it to stop: still
-					// "ending" until Rust says it did (the phase changes)
-					if (was !== "preparing" || get().state?.phase !== was)
+				cancelStart: () =>
+					set(s => {
+						s.pendingStart = null;
+					}),
+
+				submit: async () => {
+					try {
+						await examApi.submit();
+					} catch (e) {
+						// Shown where it was asked for: the desk, the result or the failure
+						toast.error(errorText(e));
+					}
+				},
+
+				retry: async () => {
+					if (get().pending) return;
+					set(s => {
+						s.pending = "retrying";
+					});
+					try {
+						await examApi.retry();
+					} catch (e) {
+						// Shown where it was asked for: the desk, the result or the failure
+						toast.error(errorText(e));
+					} finally {
 						set(s => {
 							s.pending = null;
 						});
-					return true;
-				} catch (e) {
-					// Shown where it was asked for: the desk, the result or the failure
-					toast.error(errorText(e));
+					}
+				},
+
+				pause: async () => {
+					if (get().pending) return false;
 					set(s => {
-						s.pending = null;
+						s.pending = "pausing";
 					});
-					return false;
-				}
-			},
+					try {
+						await examApi.pause();
+						return true;
+					} catch (e) {
+						toast.error(errorText(e));
+						return false;
+					} finally {
+						set(s => {
+							s.pending = null;
+						});
+					}
+				},
 
-			select: index =>
-				set(s => {
-					s.current = index;
-					save(s);
-				}),
-
-			toggleFlag: questionId =>
-				set(s => {
-					s.flagged = s.flagged.includes(questionId)
-						? s.flagged.filter(id => id !== questionId)
-						: [...s.flagged, questionId];
-					save(s);
-				}),
-
-			showHint: questionId =>
-				set(s => {
-					s.hintsShown[questionId] = (s.hintsShown[questionId] ?? 0) + 1;
-					save(s);
-				}),
-
-			check: async questionId => {
-				set(s => {
-					s.checks[questionId] = "running";
-				});
-				try {
-					const results = await examApi.check(questionId);
-					track("work_checked", {
-						passed: results.filter(r => r.passed).length,
-						checks: results.length,
-					});
+				resume: async () => {
+					if (get().pending) return;
 					set(s => {
-						s.checks[questionId] = results;
+						s.pending = "resuming";
 					});
-				} catch (e) {
-					set(s => {
-						delete s.checks[questionId];
-					});
-					toast.error(errorText(e));
-				}
-			},
+					try {
+						await examApi.resume();
+					} catch (e) {
+						toast.error(errorText(e));
+					} finally {
+						set(s => {
+							s.pending = null;
+						});
+					}
+				},
 
-			toggleSolution: questionId => {
-				if (!get().solutions[questionId]) {
-					get().loadSolution(questionId);
-					return;
-				}
-				set(s => {
-					s.solutionHidden[questionId] = !s.solutionHidden[questionId];
-				});
-			},
-
-			loadSolution: async questionId => {
-				if (get().solutions[questionId]) return;
-				try {
-					const solution = await examApi.solution(questionId);
+				end: async () => {
+					if (get().pending) return false;
 					set(s => {
-						s.solutions[questionId] = solution;
+						s.pending = "ending";
 					});
-				} catch (e) {
-					toast.error(errorText(e));
-				}
-			},
-		})),
+					const was = get().state?.phase;
+					try {
+						await examApi.end();
+						// Cancelling a preparation only asks it to stop: still
+						// "ending" until Rust says it did (the phase changes)
+						if (was !== "preparing" || get().state?.phase !== was)
+							set(s => {
+								s.pending = null;
+							});
+						return true;
+					} catch (e) {
+						// Shown where it was asked for: the desk, the result or the failure
+						toast.error(errorText(e));
+						set(s => {
+							s.pending = null;
+						});
+						return false;
+					}
+				},
+
+				select: index =>
+					set(s => {
+						s.current = index;
+						save(s);
+					}),
+
+				toggleFlag: questionId =>
+					set(s => {
+						s.flagged = s.flagged.includes(questionId)
+							? s.flagged.filter(id => id !== questionId)
+							: [...s.flagged, questionId];
+						save(s);
+					}),
+
+				showHint: questionId =>
+					set(s => {
+						s.hintsShown[questionId] = (s.hintsShown[questionId] ?? 0) + 1;
+						save(s);
+					}),
+
+				check: async questionId => {
+					set(s => {
+						s.checks[questionId] = "running";
+					});
+					try {
+						const results = await examApi.check(questionId);
+						track("work_checked", {
+							passed: results.filter(r => r.passed).length,
+							checks: results.length,
+						});
+						set(s => {
+							s.checks[questionId] = results;
+						});
+					} catch (e) {
+						set(s => {
+							delete s.checks[questionId];
+						});
+						toast.error(errorText(e));
+					}
+				},
+
+				toggleSolution: questionId => {
+					if (!get().solutions[questionId]) {
+						get().loadSolution(questionId);
+						return;
+					}
+					set(s => {
+						s.solutionHidden[questionId] = !s.solutionHidden[questionId];
+					});
+				},
+
+				loadSolution: async questionId => {
+					if (get().solutions[questionId]) return;
+					try {
+						const solution = await examApi.solution(questionId);
+						set(s => {
+							s.solutions[questionId] = solution;
+						});
+					} catch (e) {
+						toast.error(errorText(e));
+					}
+				},
+			};
+		}),
 		{ name: "ckpro-exam", enabled: import.meta.env.DEV }
 	)
 );

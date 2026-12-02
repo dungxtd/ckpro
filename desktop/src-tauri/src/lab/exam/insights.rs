@@ -13,6 +13,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type)]
 pub struct DomainStat {
     pub domain: String,
+    /// Its name, as the curriculum writes it
+    #[serde(default)]
+    pub title: String,
     /// Share of the exam, in percent (the curriculum)
     pub weight: u32,
     pub points: u32,
@@ -199,7 +202,14 @@ pub fn study_stats(pack: &LoadedPack, history: &[HistoryEntry]) -> Vec<StudyStat
                 let mut domains: Vec<DomainStat> = cert
                     .domains
                     .iter()
-                    .map(|(domain, weight)| DomainStat { domain: domain.clone(), weight: *weight, points: 0, max_points: 0, questions: 0 })
+                    .map(|(domain, weight)| DomainStat {
+                        domain: domain.clone(),
+                        title: cert.domain_title(domain),
+                        weight: *weight,
+                        points: 0,
+                        max_points: 0,
+                        questions: 0,
+                    })
                     .collect();
                 domains.sort_by_key(|d| std::cmp::Reverse(d.weight));
                 stats.push(StudyStats { certification: cert_id.clone(), title: cert.title.clone(), scores: Vec::new(), domains });
@@ -252,7 +262,14 @@ mod tests {
 
     #[test]
     fn standing_names_the_weakest_measured_and_the_unmeasured() {
-        let d = |domain: &str, points, max_points| DomainStat { domain: domain.into(), weight: 20, points, max_points, questions: 1 };
+        let d = |domain: &str, points, max_points| DomainStat {
+            domain: domain.into(),
+            title: String::new(),
+            weight: 20,
+            points,
+            max_points,
+            questions: 1,
+        };
         let domains = [d("storage", 0, 0), d("troubleshooting", 1, 10), d("networking", 8, 10), d("scheduling", 3, 10)];
         let (weakest, unmeasured) = standing(&domains, 66);
         assert_eq!(weakest, [("troubleshooting".to_string(), 10), ("scheduling".to_string(), 30)]);

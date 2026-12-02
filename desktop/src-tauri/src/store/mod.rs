@@ -313,7 +313,7 @@ fn to_json<T: Serialize + ?Sized>(value: &T) -> AppResult<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::settings::{ExamSort, ExamTarget, HomeLayout, ModulePlace, SidebarLayout, Theme};
+    use super::settings::{ExamTarget, HomeLayout, ModulePlace, SidebarLayout, Theme};
     use super::*;
 
     /// The app's database is encrypted: SQLite alone cannot read it, and
@@ -382,14 +382,9 @@ mod tests {
             analytics: false,
             sidebar_folded: true,
             sidebar: SidebarLayout {
-                groups: vec!["cks".into(), "cka".into()],
-                exams: vec!["cka-002".into()],
-                collapsed: vec!["ckad".into()],
-                hidden: vec![],
                 screens: vec!["/calendar".into()],
                 hidden_screens: vec!["/environment".into()],
                 pinned: vec!["cka-003".into()],
-                sort: [("ckad".to_string(), ExamSort::Score)].into(),
             },
             theme: Theme::System,
             plan_mode: Some(crate::lab::exam::Mode::Exam),

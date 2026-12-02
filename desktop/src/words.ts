@@ -6,11 +6,17 @@ import { daysUntil, parseDay } from "@/days";
 /** A curriculum domain's id as words (`services-networking` → `services networking`) */
 export const domainName = (domain: string) => domain.replaceAll("-", " ");
 
-/** A count with its noun: `1 worker`, `2 workers` */
-export const plural = (n: number, word: string) => `${n} ${noun(n, word)}`;
+/** A curriculum domain as the pack names it ("Services & Networking"),
+ * else its id in words, capitalised */
+export const domainTitle = (d: { domain: string; title?: string }) =>
+	d.title || domainName(d.domain).replace(/^./, c => c.toUpperCase());
+
+/** A count with its noun: `1 worker`, `2 workers` (`many` when it is not
+ * the word and an s: `tries`) */
+export const plural = (n: number, word: string, many?: string) => `${n} ${noun(n, word, many)}`;
 
 /** The noun alone, for a count shown apart (a figure above its label) */
-export const noun = (n: number, word: string) => `${word}${n === 1 ? "" : "s"}`;
+export const noun = (n: number, word: string, many = `${word}s`) => (n === 1 ? word : many);
 
 /** A certification as it is written, in capitals: `cka` → `CKA` */
 export const certName = (certification: string) => certification.toUpperCase();

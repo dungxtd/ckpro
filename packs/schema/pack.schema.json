@@ -3,6 +3,14 @@
     "Certification": {
       "additionalProperties": false,
       "properties": {
+        "domainTitles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "What the curriculum calls each domain (\"Services & Networking\"); one\nleft out is named from its id",
+          "type": "object"
+        },
         "domains": {
           "additionalProperties": {
             "format": "uint32",

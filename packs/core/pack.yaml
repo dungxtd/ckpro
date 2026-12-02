@@ -16,6 +16,12 @@ certifications:
       services-networking: 20
       workloads-scheduling: 15
       storage: 10
+    domainTitles:
+      troubleshooting: Troubleshooting
+      cluster-architecture: Cluster Architecture, Installation & Configuration
+      services-networking: Services & Networking
+      workloads-scheduling: Workloads & Scheduling
+      storage: Storage
     # Resources Allowed (docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed);
     # kubernetes.io search is allowed, opening external results is not
     resources:
@@ -35,6 +41,12 @@ certifications:
       application-observability-maintenance: 15
       application-environment-configuration-security: 25
       services-networking: 20
+    domainTitles:
+      application-design-build: Application Design & Build
+      application-deployment: Application Deployment
+      application-observability-maintenance: Application Observability & Maintenance
+      application-environment-configuration-security: Application Environment, Configuration & Security
+      services-networking: Services & Networking
     # Resources Allowed (docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed);
     # kubernetes.io search is allowed, opening external results is not
     resources:
@@ -54,6 +66,13 @@ certifications:
       minimize-microservice-vulnerabilities: 20
       supply-chain-security: 20
       monitoring-logging-runtime-security: 20
+    domainTitles:
+      cluster-setup: Cluster Setup
+      cluster-hardening: Cluster Hardening
+      system-hardening: System Hardening
+      minimize-microservice-vulnerabilities: Minimize Microservice Vulnerabilities
+      supply-chain-security: Supply Chain Security
+      monitoring-logging-runtime-security: Monitoring, Logging & Runtime Security
     # Resources Allowed (docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed);
     # kubernetes.io search is allowed, opening external results is not
     resources:

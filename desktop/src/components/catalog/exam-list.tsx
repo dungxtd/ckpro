@@ -3,23 +3,11 @@ import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
-	ContextMenuRadioGroup,
-	ContextMenuRadioItem,
 	ContextMenuSeparator,
-	ContextMenuSub,
-	ContextMenuSubContent,
-	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from "@ckpro/ui/components/context-menu";
 import {
-	DropdownMenuLabel,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-} from "@ckpro/ui/components/dropdown-menu";
-import {
-	SidebarEye,
 	SidebarGrip,
-	SidebarGroupToggle,
 	SidebarItem,
 	SidebarLabel,
 	SidebarRemove,
@@ -27,36 +15,29 @@ import {
 import { useDragOrder } from "@ckpro/ui/hooks/use-drag-order";
 import { cn } from "@ckpro/ui/lib/utils";
 import { Pin } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { SHORTCUTS } from "@/shortcuts";
 import { useEnvironment } from "@/stores/environment";
-import { useCatalog, useExam } from "@/stores/exam";
-import { useSettings, useSidebarLayout } from "@/stores/settings";
-import { useStudy } from "@/stores/study";
-import { type ExamSort, type ExamSummary, errorText, examApi } from "@/tauri/api";
+import { useCatalog } from "@/stores/exam";
+import { useSidebarLayout } from "@/stores/settings";
+import type { ExamSummary } from "@/tauri/api";
 import { shortTitle } from "@/titles";
 import { certName, plural } from "@/words";
-import { memoryFit, useSelection } from "./exams";
-import { arrange, moved, pinned, SORTS, stepped, toggled } from "./layout";
+import { memoryFit, useDeleteExam, useSelection } from "./exams";
+import { moved, pinned, stepped, toggled } from "./layout";
 
 /** Docker's memory when it is up */
 const useDockerMb = () =>
 	useEnvironment(s => (s.env?.docker.state === "up" ? s.env.docker.memory_mb : null));
 
 /**
- * The exams in the sidebar: the pinned ones first, then by certification,
- * and the question generator after them. A certification folds from its
- * name; its right-click menu sorts it (by hand, by recent practice, lowest
- * score first, by name), an exam's pins it or deletes the candidate's own;
- * both open the sidebar's editing. While `editing`, the rows stay as they
- * are (certifications still fold, which keeps a long list short) and gain a
- * grip to drag them into order (exams within their certification, or among
- * the pinned), a certification an eye to hide it (hidden ones then show,
- * dimmed), a candidate's exam a red minus to delete it. Move to top and
- * bottom, and ⌥⌘↑ and ⌥⌘↓ (Ctrl+Alt+↑↓), move an exam without dragging. `query` keeps
- * the exams whose title has it
+ * The exams in the sidebar: those pinned, in the order dragged (the Exams
+ * screen lists them all). `query` lists instead every exam whose title has
+ * it. An exam's right-click menu unpins it or deletes the candidate's own;
+ * while `editing`, the pinned rows gain a grip to drag them into order and
+ * the candidate's own a red minus. ⌥⌘↑ and ⌥⌘↓ (Ctrl+Alt+↑↓) move the exam
+ * shown among the pinned
  */
 export function ExamList({
 	query,
@@ -68,121 +49,54 @@ export function ExamList({
 	onEdit: () => void;
 }) {
 	const catalog = useCatalog();
-	const loadCatalog = useExam(s => s.loadCatalog);
-	const stats = useStudy(s => s.byExam);
 	const dockerMb = useDockerMb();
 	const [layout, setLayout] = useSidebarLayout();
 	const { exam: shown, select } = useSelection();
-	const navigate = useNavigate();
-	const here = useLocation();
-	const onExams = here.pathname === "/exams";
+	const onExams = useLocation().pathname === "/exams";
 	const [deleting, setDeleting] = useState<ExamSummary | null>(null);
+	const remove = useDeleteExam();
 	const q = query.trim().toLowerCase();
-	const matches = (e: ExamSummary) => e.title.toLowerCase().includes(q);
+	const listed = q
+		? catalog.filter(e => e.title.toLowerCase().includes(q))
+		: pinned(catalog, layout);
 
-	const all = arrange(catalog, layout, true, stats);
-	const top = pinned(catalog, layout).filter(matches);
-	const groups = arrange(catalog, layout, editing, stats)
-		.map(g => ({ ...g, exams: g.exams.filter(matches) }))
-		.filter(g => !q || g.exams.length > 0);
-	const certOf = new Map(catalog.map(e => [e.id, e.certification]));
-	// Exams as listed: moving one keeps what is shown, sorted by hand from then on
-	const listed = all.flatMap(g => g.exams.map(e => e.id));
-	const reorder = (next: string[], cert: string) =>
-		setLayout({ exams: next, sort: { ...layout.sort, [cert]: "manual" } });
-
-	const dragGroup = useDragOrder("sidebar-groups", (cert, target, after) =>
-		setLayout({
-			groups: moved(
-				all.map(g => g.cert),
-				cert,
-				target,
-				after
-			),
-		})
-	);
-	const dragExam = useDragOrder(
-		"sidebar-exams",
-		(id, target, after) => reorder(moved(listed, id, target, after), certOf.get(id) ?? ""),
-		(id, target) => certOf.get(id) === certOf.get(target)
-	);
-	const dragPinned = useDragOrder("sidebar-pinned", (id, target, after) =>
+	const drag = useDragOrder("sidebar-pinned", (id, target, after) =>
 		setLayout({ pinned: moved(layout.pinned, id, target, after) })
 	);
 
-	// ⌥⌘↑ and ⌥⌘↓ (Ctrl+Alt+↑↓) move the exam shown, among the pinned or in its certification
 	useEffect(() => {
 		const keys = (e: KeyboardEvent) => {
-			if (!shown || !onExams) return;
+			if (!shown || !onExams || !layout.pinned.includes(shown.id)) return;
 			const by = SHORTCUTS.moveUp.is(e) ? -1 : SHORTCUTS.moveDown.is(e) ? 1 : 0;
 			if (!by) return;
 			e.preventDefault();
-			if (layout.pinned.includes(shown.id)) {
-				setLayout({ pinned: stepped(layout.pinned, shown.id, by) });
-				return;
-			}
-			const mine = listed.filter(id => certOf.get(id) === shown.certification);
-			const next = mine[mine.indexOf(shown.id) + by];
-			if (next) reorder(moved(listed, shown.id, next, by === 1), shown.certification);
+			setLayout({ pinned: stepped(layout.pinned, shown.id, by) });
 		};
 		window.addEventListener("keydown", keys);
 		return () => window.removeEventListener("keydown", keys);
 	});
 
-	const remove = async (exam: ExamSummary) => {
-		try {
-			// It, and the custom exams that used its questions
-			// Rust takes them out of the sidebar's layout too: read it again
-			const gone = await examApi.delete(exam.id);
-			await useSettings.getState().load();
-			// The one shown went: the list's first instead (none picked)
-			const picked = new URLSearchParams(here.search).get("exam");
-			if (onExams && picked && gone.includes(picked)) navigate("/exams");
-			await loadCatalog();
-			toast.success(`Deleted ${shortTitle(exam.title)}`, {
-				description:
-					gone.length > 1
-						? `and ${plural(gone.length - 1, "exam")} using its questions`
-						: undefined,
-			});
-		} catch (e) {
-			toast.error(errorText(e));
-		}
-	};
-
-	/** One exam's row and its right-click menu; `drag`: the list it moves in */
-	const row = (exam: ExamSummary, drag: ReturnType<typeof useDragOrder>, isPinned: boolean) => {
+	const row = (exam: ExamSummary) => {
 		const f = memoryFit(exam, dockerMb);
 		const name = shortTitle(exam.title);
-		// Its certification's own: move it to either end of it, in one go
-		const ends = () => listed.filter(id => certOf.get(id) === exam.certification);
-		const toEnd = (last: boolean) => {
-			const mine = ends();
-			const target = last ? mine.at(-1) : mine[0];
-			if (target) reorder(moved(listed, exam.id, target, last), exam.certification);
-		};
+		const isPinned = layout.pinned.includes(exam.id);
 		return (
 			<ContextMenu key={exam.id}>
 				<ContextMenuTrigger asChild>
 					<SidebarItem
 						label={name}
-						// Pinned, away from its certification's heading: it says which
-						detail={`${isPinned ? `${certName(exam.certification)}, ` : ""}${plural(exam.questions, "question")}, ${exam.duration_minutes} min${f === "slower" ? ", runs slower" : f === "too-small" ? ", needs more memory" : ""}`}
+						detail={`${certName(exam.certification)}, ${plural(exam.questions, "question")}, ${exam.duration_minutes} min${f === "slower" ? ", runs slower" : f === "too-small" ? ", needs more memory" : ""}`}
 						warning={f === "slower" || f === "too-small"}
 						current={onExams && shown?.id === exam.id}
 						onClick={() => select(exam.id)}
-						// Edited: the same row, a red minus (its own) and its grip added
 						leading={
 							editing && exam.custom ? (
 								<SidebarRemove name={name} onRemove={() => setDeleting(exam)} />
 							) : undefined
 						}
-						trailing={editing ? <SidebarGrip /> : undefined}
-						className={cn(
-							editing && drag.landing(exam.id),
-							editing && !isPinned && layout.hidden.includes(exam.certification) && "opacity-40"
-						)}
-						{...(editing ? drag.row(exam.id) : {})}
+						trailing={editing && !q ? <SidebarGrip /> : undefined}
+						className={cn(editing && drag.landing(exam.id))}
+						{...(editing && !q ? drag.row(exam.id) : {})}
 					/>
 				</ContextMenuTrigger>
 				<ContextMenuContent>
@@ -190,14 +104,8 @@ export function ExamList({
 					<ContextMenuItem
 						onSelect={() => setLayout({ pinned: toggled(layout.pinned, exam.id, !isPinned) })}
 					>
-						{isPinned ? "Unpin" : "Pin to top"}
+						{isPinned ? "Unpin" : "Pin to the sidebar"}
 					</ContextMenuItem>
-					{!isPinned && (
-						<>
-							<ContextMenuItem onSelect={() => toEnd(false)}>Move to top</ContextMenuItem>
-							<ContextMenuItem onSelect={() => toEnd(true)}>Move to bottom</ContextMenuItem>
-						</>
-					)}
 					{exam.custom && (
 						<>
 							<ContextMenuSeparator />
@@ -215,83 +123,19 @@ export function ExamList({
 
 	return (
 		<>
-			{top.length > 0 && (
-				<>
-					<SidebarLabel className="flex items-center gap-1">
-						<Pin className="size-3" /> Pinned
-					</SidebarLabel>
-					{top.map(exam => row(exam, dragPinned, true))}
-				</>
+			{listed.length > 0 && (
+				<SidebarLabel className="flex items-center gap-1">
+					{q ? (
+						"Exams"
+					) : (
+						<>
+							<Pin className="size-3" /> Pinned
+						</>
+					)}
+				</SidebarLabel>
 			)}
-			{groups.map(({ cert, exams, collapsed, sort }) => {
-				const open = !collapsed || !!q;
-				const hidden = layout.hidden.includes(cert);
-				return (
-					<div key={cert}>
-						<ContextMenu>
-							<ContextMenuTrigger asChild>
-								<SidebarGroupToggle
-									label={certName(cert)}
-									open={open}
-									count={exams.length}
-									onToggle={() => setLayout({ collapsed: toggled(layout.collapsed, cert, open) })}
-									// Edited: the same heading (it still folds), its eye and grip added
-									trailing={
-										editing ? (
-											<>
-												<SidebarEye
-													hidden={hidden}
-													name={certName(cert)}
-													onToggle={() =>
-														setLayout({ hidden: toggled(layout.hidden, cert, !hidden) })
-													}
-												/>
-												<SidebarGrip />
-											</>
-										) : undefined
-									}
-									className={cn(
-										editing && "cursor-grab active:cursor-grabbing",
-										editing && dragGroup.landing(cert),
-										editing && hidden && "opacity-40"
-									)}
-									{...(editing ? dragGroup.row(cert) : {})}
-								/>
-							</ContextMenuTrigger>
-							<ContextMenuContent>
-								<ContextMenuItem
-									onSelect={() => setLayout({ collapsed: toggled(layout.collapsed, cert, open) })}
-								>
-									{open ? "Collapse" : "Expand"}
-								</ContextMenuItem>
-								<ContextMenuSub>
-									<ContextMenuSubTrigger value={SORTS.find(s => s.value === sort)?.label}>
-										Sort by
-									</ContextMenuSubTrigger>
-									<ContextMenuSubContent>
-										<ContextMenuRadioGroup
-											value={sort}
-											onValueChange={value =>
-												setLayout({ sort: { ...layout.sort, [cert]: value as ExamSort } })
-											}
-										>
-											{SORTS.map(s => (
-												<ContextMenuRadioItem key={s.value} value={s.value}>
-													{s.label}
-												</ContextMenuRadioItem>
-											))}
-										</ContextMenuRadioGroup>
-									</ContextMenuSubContent>
-								</ContextMenuSub>
-								<ContextMenuSeparator />
-								<ContextMenuItem onSelect={onEdit}>Edit sidebar…</ContextMenuItem>
-							</ContextMenuContent>
-						</ContextMenu>
-						{open && exams.map(exam => row(exam, dragExam, false))}
-					</div>
-				);
-			})}
-			{q && top.length === 0 && groups.length === 0 && (
+			{listed.map(row)}
+			{q && listed.length === 0 && (
 				<p className="px-2.5 pt-3 text-2xs text-muted-foreground">No exam has “{query.trim()}”.</p>
 			)}
 			<ConfirmDialog
@@ -303,39 +147,5 @@ export function ExamList({
 				onConfirm={() => deleting && remove(deleting)}
 			/>
 		</>
-	);
-}
-
-/** The same, as a menu: the capsule's Exams, when the sidebar is folded */
-export function ExamMenuItems() {
-	const catalog = useCatalog();
-	const stats = useStudy(s => s.byExam);
-	const [layout] = useSidebarLayout();
-	const { exam: shown, select } = useSelection();
-	const onExams = useLocation().pathname === "/exams";
-	const top = pinned(catalog, layout);
-	return (
-		<DropdownMenuRadioGroup value={onExams ? (shown?.id ?? "") : ""} onValueChange={select}>
-			{top.length > 0 && (
-				<>
-					<DropdownMenuLabel>Pinned</DropdownMenuLabel>
-					{top.map(exam => (
-						<DropdownMenuRadioItem key={exam.id} value={exam.id}>
-							{certName(exam.certification)} {shortTitle(exam.title)}
-						</DropdownMenuRadioItem>
-					))}
-				</>
-			)}
-			{arrange(catalog, layout, false, stats).map(({ cert, exams }) => (
-				<Fragment key={cert}>
-					<DropdownMenuLabel>{certName(cert)}</DropdownMenuLabel>
-					{exams.map(exam => (
-						<DropdownMenuRadioItem key={exam.id} value={exam.id}>
-							{shortTitle(exam.title)}
-						</DropdownMenuRadioItem>
-					))}
-				</Fragment>
-			))}
-		</DropdownMenuRadioGroup>
 	);
 }

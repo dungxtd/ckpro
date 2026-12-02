@@ -23,10 +23,10 @@ import { arrangeScreens } from "./sections";
 import { SidebarMenu } from "./sidebar-menu";
 
 /**
- * The app's sidebar: its screens, the exams, Settings. It is arranged in
- * place: right-click, Edit sidebar, and its rows stay as they are, each
- * with a grip added to drag it into order, screens and certifications an
- * eye to hide them (hidden ones stay listed, dimmed, to be shown again),
+ * The app's sidebar: its screens, the exams pinned, Settings. It is
+ * arranged in place: right-click, Edit sidebar, and its rows stay as they
+ * are, each with a grip added to drag it into order, screens an eye to hide
+ * them (hidden ones stay listed, dimmed, to be shown again),
  * the candidate's exams a red minus to delete them, until Done (or
  * Escape). Out of editing nothing drags: a click opens. `searching`: a field that narrows the exams to
  * those whose title has what is typed

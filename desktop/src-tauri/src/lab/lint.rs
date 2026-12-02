@@ -16,6 +16,9 @@ pub fn lint(pack: &LoadedPack) -> Vec<Finding> {
         if total != 100 {
             add(Level::Warning, &pack.root.join("pack.yaml"), format!("{id}: domain weights add up to {total}, not 100"));
         }
+        for domain in cert.domain_titles.keys().filter(|d| !cert.domains.contains_key(*d)) {
+            add(Level::Error, &pack.root.join("pack.yaml"), format!("{id}: a title for '{domain}', which is not one of its domains"));
+        }
         if cert.duration.seconds().is_none() {
             add(Level::Error, &pack.root.join("pack.yaml"), format!("{id}: bad duration '{}'", cert.duration.0));
         }

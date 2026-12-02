@@ -1,9 +1,10 @@
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { toast } from "sonner";
 import { useExam } from "@/stores/exam";
-import { useSidebarLayout } from "@/stores/settings";
-import { useStudy } from "@/stores/study";
-import type { ExamSummary } from "@/tauri/api";
-import { arrange, pinned } from "./layout";
+import { useSettings } from "@/stores/settings";
+import { type ExamSummary, errorText, examApi } from "@/tauri/api";
+import { shortTitle } from "@/titles";
+import { plural } from "@/words";
 
 /**
  * How an exam fits Docker's memory (`dockerMb`, when Docker is up). Clearly
@@ -19,27 +20,49 @@ export function memoryFit(exam: ExamSummary, dockerMb: number | null): Fit {
 }
 
 /**
- * What the Exams screen shows, kept in the URL (`/exams?exam=<id>`): the
- * exam picked (the first one until one is). One picked that is not there
- * (deleted) is `missing`, never another in its place
+ * What the Exams screen shows, kept in the URL: the library of a
+ * certification (`?cert=`) or one exam (`?exam=<id>`). One picked that is not there (deleted) is
+ * `missing`, never another in its place
  */
 export function useSelection() {
 	const [params] = useSearchParams();
 	const navigate = useNavigate();
 	const catalog = useExam(s => s.catalog);
-	const [layout] = useSidebarLayout();
-	const stats = useStudy(s => s.byExam);
 	const picked = params.get("exam");
-	const shown = [
-		...pinned(catalog, layout),
-		...arrange(catalog, layout, false, stats).flatMap(g => g.exams),
-	];
-	const found = picked ? (catalog.find(e => e.id === picked) ?? null) : null;
-	const exam = picked ? found : (shown[0] ?? catalog[0] ?? null);
+	const exam = picked ? (catalog.find(e => e.id === picked) ?? null) : null;
 	return {
 		exam,
+		cert: params.get("cert"),
 		/** The exam picked is gone (the list is read, and has it not) */
-		missing: !!picked && !found && catalog.length > 0,
+		missing: !!picked && !exam && catalog.length > 0,
 		select: (id: string) => navigate(`/exams?exam=${encodeURIComponent(id)}`),
+		library: (cert: string) => navigate(`/exams?cert=${encodeURIComponent(cert)}`),
+	};
+}
+
+/** Delete one of the candidate's own exams (and those using its
+ * questions), saying what went; one shown that went leaves for the library */
+export function useDeleteExam() {
+	const loadCatalog = useExam(s => s.loadCatalog);
+	const navigate = useNavigate();
+	const here = useLocation();
+	return async (exam: ExamSummary) => {
+		try {
+			// Rust takes them out of the sidebar's layout too: read it again
+			const gone = await examApi.delete(exam.id);
+			await useSettings.getState().load();
+			const picked = new URLSearchParams(here.search).get("exam");
+			if (here.pathname === "/exams" && picked && gone.includes(picked))
+				navigate(`/exams?cert=${exam.certification}`);
+			await loadCatalog();
+			toast.success(`Deleted ${shortTitle(exam.title)}`, {
+				description:
+					gone.length > 1
+						? `and ${plural(gone.length - 1, "exam")} using its questions`
+						: undefined,
+			});
+		} catch (e) {
+			toast.error(errorText(e));
+		}
 	};
 }

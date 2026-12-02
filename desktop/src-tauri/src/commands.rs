@@ -555,6 +555,27 @@ pub async fn start_exam(
     exams.inner().start(&id, mode, replace).await
 }
 
+/// Practise questions the candidate picked of one exam as one attempt: their
+/// clusters made once for all of them, in practice mode
+#[tauri::command]
+#[specta::specta]
+pub async fn start_set(
+    exams: State<'_, Arc<Exams>>,
+    env: State<'_, Arc<Env>>,
+    coach: State<'_, Coach>,
+    proofs: State<'_, Proofs>,
+    exam_id: String,
+    question_ids: Vec<String>,
+    replace: bool,
+) -> AppResult<()> {
+    // Before anything is created: this machine can run it, beside the proofs
+    let (minimum_mb, clusters) = exams.set_needs(&exam_id, &question_ids)?;
+    let state = preflight::measured(&env).await;
+    preflight::exam_fits(&state, minimum_mb + proofs.reserved_mb(), &clusters)?;
+    coach.end_attempt().await;
+    exams.inner().start_set(&exam_id, &question_ids, replace).await
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn submit_exam(exams: State<'_, Arc<Exams>>) -> AppResult<()> {

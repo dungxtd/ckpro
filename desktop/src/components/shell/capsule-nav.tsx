@@ -3,27 +3,15 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@ckpro/ui/components/dropdown-menu";
 import { IconButton } from "@ckpro/ui/components/icon-button";
 import { useElementSize } from "@ckpro/ui/hooks/use-element-size";
 import { cn } from "@ckpro/ui/lib/utils";
-import {
-	BookOpen,
-	ChevronDown,
-	ChevronsLeftRight,
-	type LucideIcon,
-	PanelLeft,
-	Search,
-	Settings,
-} from "lucide-react";
+import { ChevronsLeftRight, type LucideIcon, PanelLeft, Search, Settings } from "lucide-react";
 import type * as React from "react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ExamMenuItems } from "@/components/catalog/exam-list";
 import { SHORTCUTS } from "@/shortcuts";
 import { useAssistantEnabled, useSidebarLayout } from "@/stores/settings";
 import { type DockMetrics, type Fit, fitCapsule, foldOrder } from "./capsule-fit";
@@ -37,8 +25,6 @@ type Item = {
 	label: string;
 	icon: LucideIcon;
 	current?: boolean;
-	/** The exams' menu, instead of a destination */
-	exams?: boolean;
 	go: () => void;
 };
 
@@ -76,16 +62,9 @@ export function CapsuleNav({
 			label: s.label,
 			icon: s.icon as LucideIcon,
 			current: pathname === s.path,
+			// Exams: its menu (all of them, the pinned ones)
 			go: () => navigate(s.path),
 		})),
-		{
-			key: "/exams",
-			label: "Exams",
-			icon: BookOpen,
-			current: pathname === "/exams",
-			exams: true,
-			go: () => navigate("/exams"),
-		},
 		{
 			key: "/settings",
 			label: "Settings",
@@ -173,16 +152,7 @@ export function CapsuleNav({
 							<DropdownMenuContent align="center">
 								{inMenu.map(item => {
 									const Icon = item.icon;
-									return item.exams ? (
-										<DropdownMenuSub key={item.key}>
-											<DropdownMenuSubTrigger>
-												<Icon /> Exams
-											</DropdownMenuSubTrigger>
-											<DropdownMenuSubContent>
-												<ExamMenuItems />
-											</DropdownMenuSubContent>
-										</DropdownMenuSub>
-									) : (
+									return (
 										<DropdownMenuItem key={item.key} onSelect={item.go}>
 											<Icon /> {item.label}
 										</DropdownMenuItem>
@@ -231,23 +201,14 @@ function Destination({ item, dock }: { item: Item; dock: boolean }) {
 				size="bar"
 				aria-current={item.current ? "page" : undefined}
 				aria-label={item.label}
-				onClick={item.exams ? undefined : item.go}
+				onClick={item.go}
 			>
 				<Icon />
 			</IconButton>
 		) : (
-			<CapsuleItem current={item.current} onClick={item.exams ? undefined : item.go}>
+			<CapsuleItem current={item.current} onClick={item.go}>
 				{item.label}
-				{item.exams && <ChevronDown />}
 			</CapsuleItem>
 		);
-	if (!item.exams) return button;
-	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
-			<DropdownMenuContent align="center">
-				<ExamMenuItems />
-			</DropdownMenuContent>
-		</DropdownMenu>
-	);
+	return button;
 }

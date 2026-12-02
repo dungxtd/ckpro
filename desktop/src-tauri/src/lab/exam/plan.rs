@@ -154,7 +154,14 @@ pub fn readiness(pack: &LoadedPack, history: &[HistoryEntry], certification: &st
         let mut domains: Vec<DomainStat> = cert
             .domains
             .iter()
-            .map(|(domain, weight)| DomainStat { domain: domain.clone(), weight: *weight, points: 0, max_points: 0, questions: 0 })
+            .map(|(domain, weight)| DomainStat {
+                domain: domain.clone(),
+                title: cert.domain_title(domain),
+                weight: *weight,
+                points: 0,
+                max_points: 0,
+                questions: 0,
+            })
             .collect();
         domains.sort_by_key(|d| std::cmp::Reverse(d.weight));
         domains

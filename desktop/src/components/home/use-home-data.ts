@@ -18,7 +18,7 @@ import { useExam } from "@/stores/exam";
 import { useShownTargets, useTargets } from "@/stores/settings";
 import { usePlans, useShownStudy, useStudy } from "@/stores/study";
 import { examApi } from "@/tauri/api";
-import { certName, domainName, plural } from "@/words";
+import { certName, domainTitle, plural } from "@/words";
 
 /** The most of what comes after today that Today lists */
 const UPCOMING = 3;
@@ -109,7 +109,7 @@ export function useHomeData() {
 			null
 		);
 	const suggestions = [
-		weak && `${domainName(weak.domain).replace(/^./, c => c.toUpperCase())} drill`,
+		weak && `${domainTitle(weak)} drill`,
 		retries.length > 0 && `Retry ${plural(retries.length, "failed question")}`,
 		targets[0] &&
 			`Mock ${certName(targets[0].certification)} for ${parseDay(targets[0].date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`,

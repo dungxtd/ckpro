@@ -65,7 +65,7 @@ test("an exam picked that was deleted says so, not another in its place", async 
 	await expect(page.getByText("This exam is not here any more")).toBeVisible();
 	await page.getByRole("button", { name: "Show the exams" }).click();
 	await expect(
-		page.getByRole("heading", { name: "CKA Practice Lab - Core Concepts" })
+		page.getByRole("button", { name: "Open CKA Practice Lab - Core Concepts" })
 	).toBeVisible();
 });
 

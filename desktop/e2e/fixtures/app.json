@@ -12,7 +12,90 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/cka-001/q01-namespace-and-pod-creation",
+					"title": "Namespace and Pod Creation",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka/static-pod-on-node",
+					"title": "Static pod on a worker node",
+					"domain": "cluster-architecture",
+					"minutes": 5,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/cka-001/q03-storage-setup",
+					"title": "Storage Setup",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-001/q04-logging-setup",
+					"title": "Logging Setup",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				},
+				{
+					"id": "core/cka-001/q05-rbac-setup",
+					"title": "RBAC Setup",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/cka-001/q06-network-policy",
+					"title": "Network Policy",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/cka-001/q07-deployment-and-service",
+					"title": "Deployment and Service",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-001/q08-resource-management",
+					"title": "Resource Management",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				},
+				{
+					"id": "core/cka-001/q09-configmap-and-pod",
+					"title": "ConfigMap and Pod",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-001/q10-health-checks",
+					"title": "Health Checks",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				}
+			]
 		},
 		{
 			"id": "cka-002",
@@ -26,7 +109,170 @@
 			"minimum_mb": 3072,
 			"nodes": 3,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/cka-002/q01-dynamic-pvc-and-pod",
+					"title": "Dynamic PVC and Pod",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-002/q02-storage-class-configuration",
+					"title": "Storage Class Configuration",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-002/q03-manual-storage-configuration",
+					"title": "Manual Storage Configuration",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-002/q04-deployment-with-hpa",
+					"title": "Deployment with HPA",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q05-node-affinity-configuration",
+					"title": "Node Affinity Configuration",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q06-pod-security-policy",
+					"title": "Pod Security Policy",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-002/q07-node-taints-and-tolerations",
+					"title": "Node Taints and Tolerations",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q08-statefulset-and-headless-service",
+					"title": "StatefulSet and Headless Service",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-002/q09-dns-configuration-and-debugging",
+					"title": "DNS Configuration and Debugging",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q10-basic-dns-service-discovery",
+					"title": "Basic DNS Service Discovery",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q11-helm-chart-deployment",
+					"title": "Helm Chart Deployment",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q12-kustomize-configuration",
+					"title": "Kustomize Configuration",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q13-gateway-api-configuration",
+					"title": "Gateway API Configuration",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/cka-002/q14-resource-limits-and-quotas",
+					"title": "Resource Limits and Quotas",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q15-horizontal-pod-autoscaling",
+					"title": "Horizontal Pod Autoscaling",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q16-rbac-configuration",
+					"title": "RBAC Configuration",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q17-network-policies",
+					"title": "Network Policies",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q18-rolling-updates",
+					"title": "Rolling Updates",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q19-pod-priority-and-anti-affinity",
+					"title": "Pod Priority and Anti-affinity",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-002/q20-troubleshooting-application",
+					"title": "Troubleshooting Application",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				}
+			]
 		},
 		{
 			"id": "cka-003",
@@ -40,7 +286,130 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/cka/rbac-ci-token",
+					"title": "RBAC for a CI/CD ServiceAccount",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/cka-003/q02-node-maintenance-cordon-drain",
+					"title": "Node Maintenance (Cordon + Drain)",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-003/q03-etcd-backup-and-restore",
+					"title": "etcd Backup and Restore",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/cka-003/q04-networkpolicy-restricting-cross-namespace-access",
+					"title": "NetworkPolicy Restricting Cross-Namespace Access",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/cka-003/q05-named-container-port-and-nodeport-service",
+					"title": "Named Container Port and NodePort Service",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/cka-003/q06-scaling-a-deployment",
+					"title": "Scaling a Deployment",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-003/q07-scheduling-with-nodeselector",
+					"title": "Scheduling with nodeSelector",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-003/q08-counting-ready-schedulable-nodes",
+					"title": "Counting Ready, Schedulable Nodes",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-003/q09-multi-container-pod",
+					"title": "Multi-Container Pod",
+					"domain": "workloads-scheduling",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Workloads & Scheduling"
+				},
+				{
+					"id": "core/cka-003/q10-persistentvolume-with-hostpath",
+					"title": "PersistentVolume with hostPath",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-003/q11-extracting-matching-log-lines",
+					"title": "Extracting Matching Log Lines",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				},
+				{
+					"id": "core/cka-003/q12-adding-a-sidecar-container-to-tail-logs",
+					"title": "Adding a Sidecar Container to Tail Logs",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-003/q13-finding-the-top-cpu-consumer-via-metrics",
+					"title": "Finding the Top CPU Consumer via Metrics",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				},
+				{
+					"id": "core/cka-003/q14-storageclass-pvc-and-volume-expansion",
+					"title": "StorageClass, PVC and Volume Expansion",
+					"domain": "storage",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Storage"
+				},
+				{
+					"id": "core/cka-003/q15-ingress-routing-to-a-clusterip-service",
+					"title": "Ingress Routing to a ClusterIP Service",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				}
+			]
 		},
 		{
 			"id": "ckad-001",
@@ -54,7 +423,178 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/ckad-001/q01-create-a-deployment-called-nginx-deployment-in-t",
+					"title": "Create a deployment called nginx-deployment in the namespace dev with 3 replicas and image nginx:latest",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q02-create-a-persistentvolume-named-pv-storage-with",
+					"title": "Create a PersistentVolume named 'pv-storage' with 1Gi capacity, access mode ReadWriteOnce, hostPath type at /mnt/data, and reclaim policy Retain",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-001/q03-create-a-storageclass-named-fast-storage-with-pr",
+					"title": "Create a StorageClass named 'fast-storage' with provisioner 'kubernetes.io/no-provisioner' and volumeBindingMode 'WaitForFirstConsumer'",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q04-create-a-persistentvolumeclaim-named-pvc-app-tha",
+					"title": "Create a PersistentVolumeClaim named 'pvc-app' that requests 500Mi of storage with ReadWriteOnce access mode and uses the 'fast-storage' StorageClass",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q05-the-deployment-broken-app-in-namespace-troublesh",
+					"title": "The deployment 'broken-app' in namespace 'troubleshooting' is failing to start. Identify and fix the issue",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-001/q06-create-a-multi-container-pod-with-sidecar-loggin",
+					"title": "Create a multi-container pod with sidecar logging pattern",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q07-service-web-service-in-namespace-troubleshooting",
+					"title": "Service 'web-service' in namespace 'troubleshooting' is not routing traffic to pods properly. Identify and fix the issue",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-001/q08-pod-logging-pod-in-namespace-troubleshooting-is",
+					"title": "Pod 'logging-pod' in namespace 'troubleshooting' is consuming excessive CPU resources. Set appropriate CPU and memory limits",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-001/q09-create-a-configmap-named-app-config-in-namespace",
+					"title": "Create a ConfigMap named 'app-config' in namespace 'workloads' containing the following key-value pairs: APP_ENV=production, LOG_LEVEL=info. Then create a Pod named 'config-pod' using 'nginx' image that mounts these configurations as environment variables",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-001/q10-create-a-secret-named-db-credentials-in-namespac",
+					"title": "Create a Secret named 'db-credentials' in namespace 'workloads' containing username=admin, random=true and password=securepass. Then create a Pod named 'secure-pod' using 'mysql:9.5.0' image with these credentials set as environment variables DB_USER, MYSQL_RANDOM_ROOT_PASSWORD and DB_PASSWORD",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q11-create-a-cronjob-named-log-cleaner-in-namespace",
+					"title": "Create a CronJob named 'log-cleaner' in namespace 'workloads' that runs hourly to clean up log files",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q12-create-a-pod-named-health-pod-in-namespace-workl",
+					"title": "Create a Pod named 'health-pod' in namespace 'workloads' using 'nginx' image with a liveness probe that checks the path /healthz on port 80 every 15 seconds, and a readiness probe that checks port 80 every 10 seconds",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-001/q13-create-a-clusterrole-named-pod-reader-that-allow",
+					"title": "Create a ClusterRole named 'pod-reader' that allows getting, watching, and listing pods. Then create a ClusterRoleBinding named 'read-pods' that grants this role to the user 'jane' in the namespace 'cluster-admin'",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-001/q14-deploy-the-bitnami-nginx-chart-in-the-web-namesp",
+					"title": "Deploy the Bitnami Nginx chart in the 'web' namespace using Helm",
+					"domain": "application-deployment",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Deployment"
+				},
+				{
+					"id": "core/ckad-001/q15-create-a-crd-customresourcedefinition-for-a-new",
+					"title": "Create a CRD (CustomResourceDefinition) for a new resource type 'Backup' in API group 'data.example.com' with version 'v1alpha1' that includes fields 'spec.source' and 'spec.destination'",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-001/q16-create-a-networkpolicy-named-allow-traffic-in-na",
+					"title": "Create a NetworkPolicy named 'allow-traffic' in namespace 'networking' that allows traffic to pods with label 'app=web' only from pods with label 'tier=frontend' on port 80",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/ckad-001/q17-create-a-clusterip-service-named-internal-app-in",
+					"title": "Create a ClusterIP service named 'internal-app' in namespace 'networking' that routes traffic to pods with label 'app=backend' on port 8080, exposing the service on port 80",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/ckad-001/q18-create-a-nodeport-service-named-public-web-in-na",
+					"title": "Create a NodePort service named public-web in namespace networking that will expose the web-frontend deployment to external users.",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/ckad-001/q19-create-an-ingress-resource-named-api-ingress-in",
+					"title": "Create an Ingress resource named 'api-ingress' in namespace 'networking' that routes traffic from 'api.example.com' to the service 'api-service' on port 80",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/ckad-001/q20-create-a-simple-kubernetes-job-named-hello-job-t",
+					"title": "Create a simple Kubernetes Job named 'hello-job' that executes a command and completes",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-001/q21-work-with-the-open-container-initiative-oci-form",
+					"title": "Work with the Open Container Initiative (OCI) format",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				}
+			]
 		},
 		{
 			"id": "ckad-002",
@@ -68,7 +608,170 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/ckad-002/q01-core-concepts",
+					"title": "Core Concepts",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q02-multi-container-pods",
+					"title": "Multi-container Pods",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q03-pod-design-deployment-service",
+					"title": "Pod Design - Deployment & Service",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q04-configuration-configmaps-secrets",
+					"title": "Configuration - ConfigMaps & Secrets",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-002/q05-observability-probes-resource-limits",
+					"title": "Observability - Probes & Resource Limits",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-002/q06-services-different-service-types",
+					"title": "Services - Different Service Types",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q07-state-pv-pvc-and-statefulapp",
+					"title": "State - PV, PVC, and StatefulApp",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q08-pod-design-cronjob",
+					"title": "Pod Design - CronJob",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q09-troubleshooting-a-deployment",
+					"title": "Troubleshooting a Deployment",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-002/q10-networking-networkpolicy",
+					"title": "Networking - NetworkPolicy",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/ckad-002/q11-security-context",
+					"title": "Security Context",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q12-docker-basics",
+					"title": "Docker Basics",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q13-jobs",
+					"title": "Jobs",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q14-init-containers",
+					"title": "Init Containers",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q15-helm-basics",
+					"title": "- Helm Basics",
+					"domain": "application-deployment",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Deployment"
+				},
+				{
+					"id": "core/ckad-002/q16-health-checks",
+					"title": "Health Checks",
+					"domain": "application-observability-maintenance",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Observability & Maintenance"
+				},
+				{
+					"id": "core/ckad-002/q17-pod-lifecycle",
+					"title": "Pod Lifecycle",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q18-custom-resource-definitions",
+					"title": "Custom Resource Definitions",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				},
+				{
+					"id": "core/ckad-002/q19-custom-column-output",
+					"title": "Custom Column Output",
+					"domain": "application-design-build",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Design & Build"
+				},
+				{
+					"id": "core/ckad-002/q20-pod-configuration",
+					"title": "Pod Configuration",
+					"domain": "application-environment-configuration-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Application Environment, Configuration & Security"
+				}
+			]
 		},
 		{
 			"id": "cks-001",
@@ -82,7 +785,106 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/cks-001/q01-network-policies-for-backend-services",
+					"title": "Network Policies for Backend Services",
+					"domain": "cluster-setup",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Setup"
+				},
+				{
+					"id": "core/cks-001/q02-tls-enabled-ingress",
+					"title": "TLS-Enabled Ingress",
+					"domain": "cluster-setup",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Setup"
+				},
+				{
+					"id": "core/cks-001/q03-api-security-with-pod-security-standards",
+					"title": "API Security with Pod Security Standards",
+					"domain": "cluster-hardening",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Hardening"
+				},
+				{
+					"id": "core/cks-001/q04-node-metadata-protection",
+					"title": "Node Metadata Protection",
+					"domain": "cluster-setup",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Setup"
+				},
+				{
+					"id": "core/cks-001/q05-binary-verification",
+					"title": "Binary Verification",
+					"domain": "supply-chain-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Supply Chain Security"
+				},
+				{
+					"id": "core/cks-001/q06-rbac-with-minimal-permissions",
+					"title": "RBAC with Minimal Permissions",
+					"domain": "cluster-hardening",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Hardening"
+				},
+				{
+					"id": "core/cks-001/q07-service-account-caution",
+					"title": "Service Account Caution",
+					"domain": "cluster-hardening",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Hardening"
+				},
+				{
+					"id": "core/cks-001/q08-api-server-access-restriction",
+					"title": "API Server Access Restriction",
+					"domain": "supply-chain-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Supply Chain Security"
+				},
+				{
+					"id": "core/cks-001/q09-secure-container-configuration",
+					"title": "Secure Container Configuration",
+					"domain": "supply-chain-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Supply Chain Security"
+				},
+				{
+					"id": "core/cks-001/q10-seccomp-profile",
+					"title": "Seccomp Profile",
+					"domain": "system-hardening",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "System Hardening"
+				},
+				{
+					"id": "core/cks-001/q11-pod-security-standards",
+					"title": "Pod Security Standards",
+					"domain": "minimize-microservice-vulnerabilities",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Minimize Microservice Vulnerabilities"
+				},
+				{
+					"id": "core/cks-001/q12-secrets-management",
+					"title": "Secrets Management",
+					"domain": "supply-chain-security",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Supply Chain Security"
+				}
+			]
 		},
 		{
 			"id": "helm-001",
@@ -96,7 +898,106 @@
 			"minimum_mb": 3072,
 			"nodes": 2,
 			"clusters": ["k8s"],
-			"custom": false
+			"custom": false,
+			"drawn": 0,
+			"question_list": [
+				{
+					"id": "core/helm-001/q01-verify-helm-installation",
+					"title": "Verify Helm Installation",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q02-add-bitnami-chart-repository",
+					"title": "Add Bitnami Chart Repository",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q03-search-for-nginx-chart",
+					"title": "Search for Nginx Chart",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q04-install-nginx-chart-with-custom-configuration",
+					"title": "Install Nginx Chart with Custom Configuration",
+					"domain": "services-networking",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Services & Networking"
+				},
+				{
+					"id": "core/helm-001/q05-list-all-helm-releases",
+					"title": "List All Helm Releases",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q06-get-release-status-and-manifests",
+					"title": "Get Release Status and Manifests",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q07-upgrade-release-with-new-replica-count",
+					"title": "Upgrade Release with New Replica Count",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q08-create-custom-values-file-and-install-redis",
+					"title": "Create Custom Values File and Install Redis",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q09-create-a-new-helm-chart",
+					"title": "Create a New Helm Chart",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q10-package-chart-and-create-local-repository",
+					"title": "Package Chart and Create Local Repository",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q11-roll-back-a-release",
+					"title": "Roll Back a Release",
+					"domain": "cluster-architecture",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Cluster Architecture, Installation & Configuration"
+				},
+				{
+					"id": "core/helm-001/q12-debug-a-problematic-release",
+					"title": "Debug a Problematic Release",
+					"domain": "troubleshooting",
+					"minutes": 6,
+					"cluster": "k8s",
+					"domain_title": "Troubleshooting"
+				}
+			]
 		}
 	],
 	"history": [
@@ -399,35 +1300,40 @@
 				"weight": 30,
 				"points": 82,
 				"max_points": 100,
-				"questions": 5
+				"questions": 5,
+				"title": "Troubleshooting"
 			},
 			{
 				"domain": "cluster-architecture",
 				"weight": 25,
 				"points": 41,
 				"max_points": 100,
-				"questions": 4
+				"questions": 4,
+				"title": "Cluster Architecture, Installation & Configuration"
 			},
 			{
 				"domain": "services-networking",
 				"weight": 20,
 				"points": 74,
 				"max_points": 100,
-				"questions": 4
+				"questions": 4,
+				"title": "Services & Networking"
 			},
 			{
 				"domain": "workloads-scheduling",
 				"weight": 15,
 				"points": 63,
 				"max_points": 100,
-				"questions": 3
+				"questions": 3,
+				"title": "Workloads & Scheduling"
 			},
 			{
 				"domain": "storage",
 				"weight": 10,
 				"points": 0,
 				"max_points": 0,
-				"questions": 0
+				"questions": 0,
+				"title": "Storage"
 			}
 		],
 		"predict_at": 70
@@ -445,14 +1351,9 @@
 		"analytics": false,
 		"sidebar_folded": false,
 		"sidebar": {
-			"groups": [],
-			"exams": [],
-			"collapsed": [],
-			"hidden": [],
 			"screens": [],
 			"hidden_screens": [],
-			"pinned": [],
-			"sort": {}
+			"pinned": []
 		},
 		"theme": "dark",
 		"plan_mode": null,
@@ -476,6 +1377,11 @@
 			"goal": false
 		},
 		"focus": null,
-		"home": { "places": [], "hidden": [], "custom": false }
+		"home": {
+			"places": [],
+			"hidden": [],
+			"custom": false
+		},
+		"sidebar_width": 208
 	}
 }

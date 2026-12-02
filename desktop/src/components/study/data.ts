@@ -195,7 +195,8 @@ export function longestStreak(days: Iterable<string>): number {
 	return best;
 }
 
-/** A question to try again: its latest try failed checks */
+/** A question's latest try: how many of its checks failed (a question to
+ * try again when some did) */
 export type Retry = {
 	id: string;
 	title: string;
@@ -207,30 +208,33 @@ export type Retry = {
 	at: number;
 };
 
-/** The questions whose latest try failed one check or more, latest first.
- * Each question once, as it last went (a later pass takes it off) */
-export function retryList(history: HistoryEntry[]): Retry[] {
+/** Each question's latest try, latest first: how many of its checks failed
+ * then (none: it passed). Each question once, as it last went */
+export function lastTries(history: HistoryEntry[]): Retry[] {
 	const seen = new Set<string>();
 	const list: Retry[] = [];
 	for (const h of [...history].sort((a, b) => startedAt(b) - startedAt(a))) {
 		for (const q of h.result.questions ?? []) {
 			if (seen.has(q.id)) continue;
 			seen.add(q.id);
-			const failed = q.checks.filter(c => !c.passed).length;
-			if (failed > 0)
-				list.push({
-					id: q.id,
-					title: q.title,
-					certification: h.certification ?? "",
-					examId: h.exam_id,
-					failed,
-					checks: q.checks.length,
-					at: startedAt(h),
-				});
+			list.push({
+				id: q.id,
+				title: q.title,
+				certification: h.certification ?? "",
+				examId: h.exam_id,
+				failed: q.checks.filter(c => !c.passed).length,
+				checks: q.checks.length,
+				at: startedAt(h),
+			});
 		}
 	}
 	return list;
 }
+
+/** The questions whose latest try failed one check or more, latest first
+ * (a later pass takes one off) */
+export const retryList = (history: HistoryEntry[]): Retry[] =>
+	lastTries(history).filter(t => t.failed > 0);
 
 /** Attempts passed, and of how many (worked ones only) */
 export function passed(history: HistoryEntry[]) {

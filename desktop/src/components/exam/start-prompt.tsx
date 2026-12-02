@@ -36,7 +36,7 @@ export function StartPrompt() {
 				title="Replace the clusters?"
 				description={pending?.message ?? ""}
 				action="Replace and start"
-				onConfirm={() => pending && start(pending.id, pending.mode, true)}
+				onConfirm={() => pending?.again()}
 			/>
 		</>
 	);

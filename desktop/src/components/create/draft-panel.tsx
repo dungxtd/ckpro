@@ -14,10 +14,11 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AssistantIcon } from "@/components/assistant/assistant-icon";
+import { useDomainTitles } from "@/components/study/hooks";
 import { useShowsActivity } from "@/stores/activity";
 import { useStudio } from "@/stores/studio";
 import type { DraftItem, Proof } from "@/tauri/api";
-import { domainName, gb, plural } from "@/words";
+import { gb, plural } from "@/words";
 import { DraftMenu, DraftSummary, LengthFit, ProofTabs } from "./draft-header";
 import { NewScripts, ProofPreview, ProofSteps } from "./proof-steps";
 
@@ -33,6 +34,7 @@ const key = (item: DraftItem) => (item.kind === "new" ? item.key : item.id);
  */
 export function DraftPanel({ bar = false }: { bar?: boolean }) {
 	const draft = useStudio(s => s.draft);
+	const domainOf = useDomainTitles(draft?.certification ?? null);
 	const tab = useStudio(s => s.tab);
 	const plan = useStudio(s => s.plan);
 	// The proof shown in its tab: the one running, or the latest
@@ -114,6 +116,7 @@ export function DraftPanel({ bar = false }: { bar?: boolean }) {
 							<Item
 								key={key(item)}
 								item={item}
+								domain={domainOf(item.domain)}
 								proof={proof}
 								partly={partly}
 								deleted={!!plan?.missing.includes(key(item))}
@@ -285,12 +288,15 @@ function ProofFoot() {
  */
 function Item({
 	item,
+	domain,
 	proof,
 	partly,
 	deleted,
 	onRemove,
 }: {
 	item: DraftItem;
+	/** Its domain, as the pack names it */
+	domain: string;
 	proof?: Proof;
 	partly: boolean;
 	/** Its question was deleted since it was added */
@@ -356,7 +362,7 @@ function Item({
 					)}
 				</div>
 			</div>
-			<span className="text-2xs text-muted-foreground capitalize">{domainName(item.domain)}</span>
+			<span className="text-2xs text-muted-foreground">{domain}</span>
 			{problems.length > 0 && (
 				<ul className="list-disc pl-4 text-2xs text-destructive">
 					{problems.slice(0, 4).map(p => (

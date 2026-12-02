@@ -15,7 +15,7 @@ import { useState } from "react";
 import { PASS_DEFAULT, scoreTone } from "@/components/study/data";
 import { useStudy } from "@/stores/study";
 import type { DomainStat } from "@/tauri/api";
-import { certName, domainName, plural } from "@/words";
+import { certName, domainTitle, plural } from "@/words";
 
 /** Passing is 66% on the CKA/CKAD/CKS */
 const PASS = PASS_DEFAULT;
@@ -90,7 +90,7 @@ function DomainRow({ domain: d, next }: { domain: DomainStat; next: boolean }) {
 		<TableRow>
 			<TableCell>
 				<span className="flex items-center gap-2">
-					<span className="capitalize">{domainName(d.domain)}</span>
+					<span>{domainTitle(d)}</span>
 					{next && <Badge variant="warningTag">Practise next</Badge>}
 				</span>
 			</TableCell>

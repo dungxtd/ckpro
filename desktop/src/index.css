@@ -121,9 +121,12 @@ body,
 	img {
 		-webkit-user-drag: none;
 	}
-	/* Tailwind v4 preflight dropped the pointer cursor on buttons. */
+	/* Tailwind v4 preflight dropped the pointer cursor on buttons; boxes and
+	   the rows they label are pressed as buttons are */
 	button:not(:disabled),
-	[role="button"]:not([aria-disabled="true"]) {
+	[role="button"]:not([aria-disabled="true"]),
+	input[type="checkbox"]:not(:disabled),
+	label:has(input[type="checkbox"]:not(:disabled)) {
 		cursor: pointer;
 	}
 	/* Thin scrollbars app-wide (macOS overlay feel), drawn alike by WebKit and

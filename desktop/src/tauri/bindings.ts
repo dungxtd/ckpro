@@ -163,7 +163,7 @@ export const commands = {
 	/**  The effort levels a model takes (none when it has no effort setting). */
 	coachEfforts: (model: string) => typedError<ModelOption_Serialize[], AppError>(__TAURI_INVOKE("coach_efforts", { model })),
 	/**  How the candidate did per curriculum domain, per certification attempted. */
-	studyStats: () => __TAURI_INVOKE<StudyStats[]>("study_stats"),
+	studyStats: () => __TAURI_INVOKE<StudyStats_Serialize[]>("study_stats"),
 	/**  Open a web page in the system browser (https only): links outside the exam desktop. */
 	openInBrowser: (url: string) => typedError<null, AppError>(__TAURI_INVOKE("open_in_browser", { url })),
 	/**
@@ -196,6 +196,11 @@ export const commands = {
 	/**  Practice mode, or after the result. */
 	questionSolution: (questionId: string) => typedError<Solution, AppError>(__TAURI_INVOKE("question_solution", { questionId })),
 	examHistory: () => __TAURI_INVOKE<HistoryEntry_Serialize[]>("exam_history"),
+	/**
+	 *  Practise questions the candidate picked of one exam as one attempt: their
+	 *  clusters made once for all of them, in practice mode
+	 */
+	startSet: (examId: string, questionIds: string[], replace: boolean) => typedError<null, AppError>(__TAURI_INVOKE("start_set", { examId, questionIds, replace })),
 	/**  Delete a finished attempt from History: the figures move */
 	deleteAttempt: (attemptId: string) => typedError<null, AppError>(__TAURI_INVOKE("delete_attempt", { attemptId })),
 	/**
@@ -684,8 +689,26 @@ export type DesktopSession = {
 export type DockerState = { state: "connecting" } | { state: "down"; reason: string } | { state: "up"; engine: string; version: string; cpus: number; memory_mb: number };
 
 /**  How the candidate did in one curriculum domain, over all attempts */
-export type DomainStat = {
+export type DomainStat = DomainStat_Serialize | DomainStat_Deserialize;
+
+/**  How the candidate did in one curriculum domain, over all attempts */
+export type DomainStat_Deserialize = {
 	domain: string,
+	/**  Its name, as the curriculum writes it */
+	title?: string,
+	/**  Share of the exam, in percent (the curriculum) */
+	weight: number,
+	points: number,
+	max_points: number,
+	/**  Questions answered in it */
+	questions: number,
+};
+
+/**  How the candidate did in one curriculum domain, over all attempts */
+export type DomainStat_Serialize = {
+	domain: string,
+	/**  Its name, as the curriculum writes it */
+	title: string,
 	/**  Share of the exam, in percent (the curriculum) */
 	weight: number,
 	points: number,
@@ -929,6 +952,20 @@ export type ExamDraft_Serialize = {
 	together: boolean,
 };
 
+/**  One of an exam's questions, as its page lists them */
+export type ExamQuestion = {
+	id: string,
+	title: string,
+	/**  Its curriculum domain in the exam's certification */
+	domain: string,
+	/**  That domain's name, as the curriculum writes it */
+	domain_title: string,
+	/**  Suggested time, minutes */
+	minutes: number,
+	/**  The cluster it is solved in */
+	cluster: string,
+};
+
 /**
  *  How ready the candidate is for a certification: per domain over recent
  *  attempts, and the score that predicts, weighted as on the exam
@@ -955,7 +992,7 @@ export type ExamReadiness_Deserialize = {
 	/**  The days the results come from (30), or 0 for all time */
 	window_days: number,
 	/**  Heaviest domain first */
-	domains: DomainStat[],
+	domains: DomainStat_Deserialize[],
 };
 
 /**
@@ -978,7 +1015,7 @@ export type ExamReadiness_Serialize = {
 	/**  The days the results come from (30), or 0 for all time */
 	window_days: number,
 	/**  Heaviest domain first */
-	domains: DomainStat[],
+	domains: DomainStat_Serialize[],
 };
 
 export type ExamResult = ExamResult_Serialize | ExamResult_Deserialize;
@@ -1022,17 +1059,6 @@ export type ExamResult_Serialize = {
 	/**  The attempt was paused at some point: its time stopped meanwhile */
 	paused: boolean,
 };
-
-/**  How a certification's exams are sorted in the sidebar */
-export type ExamSort = 
-/**  As dragged; the rest as they come */
-"manual" | 
-/**  Practised most recently first; never practised after */
-"recent" | 
-/**  By name */
-"name" | 
-/**  Lowest last score first; never practised before them */
-"score";
 
 export type ExamState = ExamState_Serialize | ExamState_Deserialize;
 
@@ -1114,6 +1140,10 @@ export type ExamSummary = {
 	clusters: string[],
 	/**  The candidate's own (generated questions): it may be deleted */
 	custom: boolean,
+	/**  Its fixed questions, in order (those it can run) */
+	question_list: ExamQuestion[],
+	/**  Questions drawn from the bank as it starts, besides the fixed ones */
+	drawn: number,
 };
 
 /**  The real exam the candidate aims at */
@@ -1729,58 +1759,35 @@ export type Settings_Serialize = {
 export type Severity = "error" | "warning";
 
 /**
- *  How the sidebar lists the screens and the exams: in the order the
- *  candidate dragged them (what was never dragged after, as it comes), and
- *  what is folded or hidden
+ *  How the sidebar lists the screens and the pinned exams: in the order the
+ *  candidate dragged them (what was never dragged after, as it comes)
  */
 export type SidebarLayout = SidebarLayout_Serialize | SidebarLayout_Deserialize;
 
 /**
- *  How the sidebar lists the screens and the exams: in the order the
- *  candidate dragged them (what was never dragged after, as it comes), and
- *  what is folded or hidden
+ *  How the sidebar lists the screens and the pinned exams: in the order the
+ *  candidate dragged them (what was never dragged after, as it comes)
  */
 export type SidebarLayout_Deserialize = {
-	/**  Certifications, in order */
-	groups?: string[],
-	/**  Exam ids, in order */
-	exams?: string[],
-	/**  Certifications whose exams are folded away */
-	collapsed?: string[],
-	/**  Certifications not in the sidebar at all */
-	hidden?: string[],
 	/**  The screens (their paths), in order */
 	screens?: string[],
 	/**  Screens not in the sidebar (Exams always is) */
 	hidden_screens?: string[],
-	/**  Exams pinned to the top of the sidebar, in order */
+	/**  Exams pinned to the sidebar, in order */
 	pinned?: string[],
-	/**  How each certification sorts its exams (by default: as dragged) */
-	sort?: { [key in string]: ExamSort },
 };
 
 /**
- *  How the sidebar lists the screens and the exams: in the order the
- *  candidate dragged them (what was never dragged after, as it comes), and
- *  what is folded or hidden
+ *  How the sidebar lists the screens and the pinned exams: in the order the
+ *  candidate dragged them (what was never dragged after, as it comes)
  */
 export type SidebarLayout_Serialize = {
-	/**  Certifications, in order */
-	groups: string[],
-	/**  Exam ids, in order */
-	exams: string[],
-	/**  Certifications whose exams are folded away */
-	collapsed: string[],
-	/**  Certifications not in the sidebar at all */
-	hidden: string[],
 	/**  The screens (their paths), in order */
 	screens: string[],
 	/**  Screens not in the sidebar (Exams always is) */
 	hidden_screens: string[],
-	/**  Exams pinned to the top of the sidebar, in order */
+	/**  Exams pinned to the sidebar, in order */
 	pinned: string[],
-	/**  How each certification sorts its exams (by default: as dragged) */
-	sort: { [key in string]: ExamSort },
 };
 
 /**  A login as it runs */
@@ -1895,13 +1902,26 @@ export type StudyChanged = {
 };
 
 /**  One certification's results so far */
-export type StudyStats = {
+export type StudyStats = StudyStats_Serialize | StudyStats_Deserialize;
+
+/**  One certification's results so far */
+export type StudyStats_Deserialize = {
 	certification: string,
 	title: string,
 	/**  Attempt scores, oldest first */
 	scores: (number | null)[],
 	/**  Heaviest domain first */
-	domains: DomainStat[],
+	domains: DomainStat_Deserialize[],
+};
+
+/**  One certification's results so far */
+export type StudyStats_Serialize = {
+	certification: string,
+	title: string,
+	/**  Attempt scores, oldest first */
+	scores: (number | null)[],
+	/**  Heaviest domain first */
+	domains: DomainStat_Serialize[],
 };
 
 /**  The app's appearance */
