@@ -2,6 +2,7 @@ import { Alert } from "@ckpro/ui/components/alert";
 import { Button } from "@ckpro/ui/components/button";
 import { Loading } from "@ckpro/ui/components/loading";
 import { Toaster } from "@ckpro/ui/components/sonner";
+import { Splitter, usePanelSize } from "@ckpro/ui/components/splitter";
 import { useElementSize } from "@ckpro/ui/hooks/use-element-size";
 import { mac } from "@ckpro/ui/lib/platform";
 import { cn } from "@ckpro/ui/lib/utils";
@@ -53,6 +54,11 @@ import { appApi, browserApi, errorText } from "@/tauri/api";
 import { useTheme } from "@/theme";
 import "./index.css";
 
+/** The sidebar's width, px, within these; it sits this far in from the window */
+const SIDEBAR_MIN = 176;
+const SIDEBAR_MAX = 320;
+const SIDEBAR_INSET = 8;
+
 function Layout() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
@@ -62,6 +68,17 @@ function Layout() {
 	const update = useSettings(s => s.update);
 	const [searching, setSearching] = useState(false);
 	const main = useRef<HTMLElement>(null);
+	const shell = useRef<HTMLDivElement>(null);
+	// The sidebar's right border, dragged: its width, kept in the settings
+	const sidebar = usePanelSize({
+		area: shell,
+		saved: useSettings(s => s.settings.sidebar_width),
+		save: width => update({ sidebar_width: Math.round(width) }),
+		min: SIDEBAR_MIN,
+		max: SIDEBAR_MAX,
+		step: 8,
+		fromPointer: (x, area) => x - area.left - SIDEBAR_INSET,
+	});
 	// The capsule's width and what ends the title bar: the folded surface's box
 	// follows from them in CSS (index.css), so the fold reads nothing as it moves
 	const [capsule, { width: capsuleWidth }] = useElementSize<HTMLElement>({ border: true });
@@ -103,8 +120,10 @@ function Layout() {
 			data-folded={folded || undefined}
 			data-moving={fold.moving || undefined}
 			data-inspecting={inspector.slot.shown || undefined}
+			ref={shell}
 			style={
 				{
+					"--sidebar-w": `${sidebar.size}px`,
 					"--capsule-w": `${capsuleWidth}px`,
 					"--capsule-right": `calc(var(--inspector-space, 0px) + ${barEnd + CAPSULE_GAP}px)`,
 				} as CSSProperties
@@ -114,7 +133,9 @@ function Layout() {
 				// One row the window's height: the screen scrolls inside it. The
 				// columns move with the surface, on its curve
 				"shell-fold shell-ground grid h-full grid-rows-[minmax(0,1fr)] transition-[grid-template-columns]",
-				folded ? "grid-cols-[0px_minmax(0,1fr)]" : "grid-cols-[256px_minmax(0,1fr)]"
+				folded
+					? "grid-cols-[0px_minmax(0,1fr)]"
+					: "grid-cols-[calc(var(--sidebar-w)+8px)_minmax(0,1fr)]"
 			)}
 		>
 			{/* The sidebar's panel and the capsule's pill are this one surface: CSS
@@ -131,6 +152,15 @@ function Layout() {
 							setFold(f => ({ ...f, moving: false }));
 					}}
 				/>
+			)}
+			{/* Its border, beside the panel: no line until pointed at */}
+			{!folded && (
+				<div
+					className="absolute inset-y-2 z-20 flex"
+					style={{ left: `calc(var(--sidebar-w) + ${SIDEBAR_INSET}px)` }}
+				>
+					<Splitter quiet label="Sidebar width" {...sidebar.handle} />
+				</div>
 			)}
 			<div className="min-w-0 overflow-hidden">
 				<AppSidebar

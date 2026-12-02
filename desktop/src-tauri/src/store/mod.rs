@@ -381,6 +381,7 @@ mod tests {
             assistant_enabled: false,
             analytics: false,
             sidebar_folded: true,
+            sidebar_width: 240,
             sidebar: SidebarLayout {
                 screens: vec!["/calendar".into()],
                 hidden_screens: vec!["/environment".into()],

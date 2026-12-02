@@ -1676,6 +1676,8 @@ export type Settings_Deserialize = {
 	analytics?: boolean,
 	/**  The sidebar folded into the floating capsule (⌃⌘S) */
 	sidebar_folded?: boolean,
+	/**  The sidebar's width in px (its border dragged) */
+	sidebar_width?: number,
 	/**  How the sidebar lists the screens and the exams */
 	sidebar?: SidebarLayout_Deserialize,
 	/**  Light or dark, or as macOS is */
@@ -1727,6 +1729,8 @@ export type Settings_Serialize = {
 	analytics: boolean,
 	/**  The sidebar folded into the floating capsule (⌃⌘S) */
 	sidebar_folded: boolean,
+	/**  The sidebar's width in px (its border dragged) */
+	sidebar_width: number,
 	/**  How the sidebar lists the screens and the exams */
 	sidebar: SidebarLayout_Serialize,
 	/**  Light or dark, or as macOS is */

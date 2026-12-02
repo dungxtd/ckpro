@@ -166,7 +166,8 @@ test("a draft that cannot be proven says why and keeps the button off", async ({
 });
 
 test("on a narrow window the draft is a panel dragged up and down", async ({ page }) => {
-	await page.setViewportSize({ width: 1000, height: 760 });
+	// Narrow: the content left of the sidebar is under the inspector's 768px
+	await page.setViewportSize({ width: 960, height: 760 });
 	await openCreate(page);
 	const handle = page.getByRole("separator", { name: "Resize the exam" });
 	const question = page.getByText("Fix a Deployment");

@@ -37,6 +37,7 @@ export const useSettings = create<SettingsStore>()(
 			assistant_enabled: true,
 			analytics: true,
 			sidebar_folded: false,
+			sidebar_width: 208,
 			sidebar: {
 				screens: [],
 				hidden_screens: [],

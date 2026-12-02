@@ -34,6 +34,8 @@ pub struct Settings {
     pub analytics: bool,
     /// The sidebar folded into the floating capsule (⌃⌘S)
     pub sidebar_folded: bool,
+    /// The sidebar's width in px (its border dragged)
+    pub sidebar_width: u32,
     /// How the sidebar lists the screens and the exams
     pub sidebar: SidebarLayout,
     /// Light or dark, or as macOS is
@@ -130,6 +132,7 @@ impl Default for Settings {
             assistant_enabled: true,
             analytics: true,
             sidebar_folded: false,
+            sidebar_width: 208,
             sidebar: SidebarLayout::default(),
             theme: Theme::Dark,
             plan_mode: None,
